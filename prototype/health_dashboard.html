@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        .chart-bar { transition: height 0.5s ease-out; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-20 pt-12">
+    <!-- Navbar -->
+    <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-center border-b border-gray-200 z-50">
+        <h1 class="text-lg font-semibold">健康管理</h1>
+    </div>
+
+    <div class="p-4 space-y-4">
+        
+        <!-- Summary Card -->
+        <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl p-5 text-white shadow-lg relative overflow-hidden">
+             <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10"></div>
+             
+             <div class="flex justify-between items-center mb-4">
+                 <h2 class="text-blue-100 text-sm font-medium">最近一次检测 (10-27)</h2>
+                 <span class="bg-white/20 px-2 py-0.5 rounded text-xs">重度</span>
+             </div>
+             
+             <div class="flex items-end">
+                 <div>
+                     <span class="text-5xl font-bold">58</span>
+                     <span class="text-blue-200 text-sm ml-1">分 (THI)</span>
+                 </div>
+                 <div class="ml-auto text-right">
+                    <span class="block text-blue-200 text-xs mb-1">VAS</span>
+                    <span class="text-2xl font-bold">7</span>
+                 </div>
+             </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col items-center justify-center hover:bg-gray-50 active:scale-95 transition-all cursor-pointer">
+                <div class="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-brand mb-2">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+                <span class="font-medium text-gray-700">检测记录</span>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col items-center justify-center hover:bg-gray-50 active:scale-95 transition-all cursor-pointer">
+                <div class="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center text-green-600 mb-2">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <span class="font-medium text-gray-700">治疗记录</span>
+            </div>
+        </div>
+
+        <!-- Compliance Chart -->
+        <div class="bg-white p-5 rounded-xl shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-gray-800">本周治疗依从性</h3>
+                <span class="text-brand font-bold">80%</span>
+            </div>
+            
+            <div class="w-full bg-gray-100 rounded-full h-3 mb-2">
+                <div class="bg-brand h-3 rounded-full" style="width: 80%"></div>
+            </div>
+            <p class="text-xs text-gray-400 text-right">目标: 14小时 / 已完成: 11.2小时</p>
+        </div>
+
+        <!-- Trend Chart (Simulated) -->
+        <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-6">THI 趋势</h3>
+            <div class="h-40 flex items-end justify-between space-x-2 px-2">
+                <!-- Bar 1 -->
+                <div class="flex-1 flex flex-col items-center">
+                    <div class="w-full bg-blue-100 rounded-t-md relative group chart-bar" style="height: 60%">
+                         <div class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded transition-opacity">60</div>
+                    </div>
+                    <span class="text-xs text-gray-400 mt-2">10/1</span>
+                </div>
+                <!-- Bar 2 -->
+                <div class="flex-1 flex flex-col items-center">
+                    <div class="w-full bg-blue-200 rounded-t-md relative group chart-bar" style="height: 58%"></div>
+                    <span class="text-xs text-gray-400 mt-2">10/8</span>
+                </div>
+                <!-- Bar 3 -->
+                <div class="flex-1 flex flex-col items-center">
+                    <div class="w-full bg-blue-300 rounded-t-md relative group chart-bar" style="height: 65%"></div>
+                    <span class="text-xs text-gray-400 mt-2">10/15</span>
+                </div>
+                <!-- Bar 4 -->
+                <div class="flex-1 flex flex-col items-center">
+                    <div class="w-full bg-blue-400 rounded-t-md relative group chart-bar" style="height: 55%"></div>
+                    <span class="text-xs text-gray-400 mt-2">10/22</span>
+                </div>
+                <!-- Bar 5 -->
+                <div class="flex-1 flex flex-col items-center">
+                    <div class="w-full bg-brand rounded-t-md relative group chart-bar" style="height: 58%"></div>
+                    <span class="text-xs text-gray-800 font-bold mt-2">10/27</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

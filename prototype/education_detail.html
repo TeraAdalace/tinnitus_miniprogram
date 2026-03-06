@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        article p { margin-bottom: 1rem; line-height: 1.75; text-align: justify; }
+        article h2 { font-weight: bold; font-size: 1.25rem; margin-top: 2rem; margin-bottom: 1rem; color: #1F2937; border-left: 4px solid #0052D9; padding-left: 1rem; }
+    </style>
+</head>
+<body class="bg-white font-sans text-gray-900 pb-24 pt-12">
+    <!-- Navbar -->
+    <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-center border-b border-gray-200 z-50">
+        <h1 class="text-lg font-semibold opacity-0">文章详情</h1>
+        <button class="absolute left-4 text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+        <button class="absolute right-4 text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="p-5">
+        <h1 class="text-2xl font-bold text-gray-900 mb-4 leading-snug">为什么会耳鸣？揭秘耳鸣背后的生理机制</h1>
+        
+        <div class="flex items-center space-x-3 mb-6">
+            <div class="w-10 h-10 bg-gray-200 rounded-full overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1">
+                <p class="text-sm font-medium text-gray-800">张医生</p>
+                <p class="text-xs text-gray-500">2023-10-28 · 听力科主治医师</p>
+            </div>
+            <button class="bg-blue-50 text-brand text-xs px-3 py-1.5 rounded-full font-medium">关注</button>
+        </div>
+
+        <img src="https://images.unsplash.com/photo-1516574187841-693083f69384?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-48 object-cover rounded-xl mb-6 shadow-sm">
+
+        <article class="text-gray-700 text-base">
+            <p>耳鸣并不是一种独立的疾病，而是一种症状。它可能由多种原因引起，包括长期暴露在噪音环境、耳部感染、耳垢堵塞，甚至是压力和焦虑。</p>
+            
+            <h2>大脑的"幻觉"</h2>
+            <p>当听觉系统受到损伤（例如听力下降）时，大脑为了"补偿"缺失的声音信号，会增加听觉中枢的活跃度。这种异常的神经活动被大脑解读为声音，这就是耳鸣的来源。</p>
+            
+            <h2>如何缓解？</h2>
+            <p>目前尚无特效药可以彻底"治愈"耳鸣，但声治疗（如掩蔽疗法）、认知行为疗法（CBT）以及放松训练都被证明是有效的管理手段。</p>
+            
+            <p>保持良好的心态，学会与耳鸣"和平共处"，是治疗的关键一步。</p>
+        </article>
+
+        <div class="mt-8 pt-6 border-t border-gray-100">
+            <p class="text-gray-400 text-sm mb-4">相关阅读</p>
+            <div class="flex flex-wrap gap-2">
+                <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs">耳鸣机制</span>
+                <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs">听力保护</span>
+                <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs">声治疗</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-100 flex items-center px-4 justify-between shadow-lg">
+        <div class="flex-1 bg-gray-100 h-9 rounded-full px-4 flex items-center text-gray-400 text-sm mr-4">
+            写评论...
+        </div>
+        <div class="flex space-x-5 text-gray-500">
+            <div class="relative">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                <span class="absolute -top-1 -right-2 text-xs">12</span>
+            </div>
+            <div class="relative">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                <span class="absolute -top-1 -right-2 text-xs">56</span>
+            </div>
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+        </div>
+    </div>
+</body>
+</html>

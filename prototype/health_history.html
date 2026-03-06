@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记录</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .tab-active { color: var(--td-brand-color); border-bottom: 2px solid var(--td-brand-color); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-20 pt-12">
+    <!-- Navbar -->
+    <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-center border-b border-gray-200 z-50">
+        <h1 class="text-lg font-semibold">历史记录</h1>
+        <button class="absolute left-4 text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white flex border-b border-gray-200 sticky top-12 z-40">
+        <div class="flex-1 text-center py-3 font-medium text-sm tab-active cursor-pointer">
+            检测记录
+        </div>
+        <div class="flex-1 text-center py-3 font-medium text-sm text-gray-500 cursor-pointer hover:bg-gray-50">
+            治疗记录
+        </div>
+    </div>
+
+    <div class="p-4 space-y-4">
+        
+        <!-- Record Item 1 -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center active:bg-gray-50 transition-colors">
+            <div>
+                <div class="flex items-center mb-1">
+                    <span class="font-bold text-gray-800 text-lg mr-2">58 分</span>
+                    <span class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded">重度</span>
+                </div>
+                <div class="text-xs text-gray-500 flex items-center">
+                    <span class="mr-3">VAS: 7</span>
+                    <span>2023-10-27 14:30</span>
+                </div>
+            </div>
+            <svg class="w-5 h-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </div>
+
+        <!-- Record Item 2 -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center active:bg-gray-50 transition-colors">
+            <div>
+                <div class="flex items-center mb-1">
+                    <span class="font-bold text-gray-800 text-lg mr-2">55 分</span>
+                    <span class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded">重度</span>
+                </div>
+                <div class="text-xs text-gray-500 flex items-center">
+                    <span class="mr-3">VAS: 6</span>
+                    <span>2023-10-20 09:15</span>
+                </div>
+            </div>
+            <svg class="w-5 h-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </div>
+
+        <!-- Record Item 3 -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center active:bg-gray-50 transition-colors">
+            <div>
+                <div class="flex items-center mb-1">
+                    <span class="font-bold text-gray-800 text-lg mr-2">62 分</span>
+                    <span class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded">重度</span>
+                </div>
+                <div class="text-xs text-gray-500 flex items-center">
+                    <span class="mr-3">VAS: 8</span>
+                    <span>2023-10-15 16:40</span>
+                </div>
+            </div>
+            <svg class="w-5 h-5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </div>
+
+    </div>
+</body>
+</html>

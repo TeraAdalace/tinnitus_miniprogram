@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检测报告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        .bg-grade-high { background: linear-gradient(135deg, #FF7D00 0%, #E37318 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-24 pt-12">
+     <!-- Navbar -->
+     <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-center border-b border-gray-200 z-50">
+        <h1 class="text-lg font-semibold">检测报告</h1>
+        <button class="absolute left-4 text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="p-4 space-y-4 mt-4">
+        
+        <!-- Score Card -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-brand p-6 text-white text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                <p class="text-blue-100 text-sm mb-1">THI 总分</p>
+                <h1 class="text-6xl font-bold mb-2">58</h1>
+                <div class="inline-block bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium">
+                    重度耳鸣 (Grade 4)
+                </div>
+            </div>
+            <div class="p-4 grid grid-cols-2 divide-x divide-gray-100">
+                <div class="text-center">
+                    <p class="text-gray-400 text-xs mb-1">VAS 烦躁度</p>
+                    <p class="text-xl font-bold text-gray-800">7<span class="text-xs font-normal text-gray-400">/10</span></p>
+                </div>
+                <div class="text-center">
+                    <p class="text-gray-400 text-xs mb-1">检测时间</p>
+                    <p class="text-sm font-bold text-gray-800 mt-1">2023-10-27</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis -->
+        <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-3 flex items-center">
+                <svg class="w-5 h-5 text-brand mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                结果分析
+            </h3>
+            <p class="text-gray-600 text-sm leading-relaxed text-justify">
+                您的耳鸣症状已经对日常生活造成了较明显的影响，主要表现为睡眠干扰和注意力不集中。建议及时进行声治疗干预，并配合心理疏导。
+            </p>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-3 flex items-center">
+                <svg class="w-5 h-5 text-brand mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+                诊疗建议
+            </h3>
+            <ul class="space-y-3">
+                <li class="flex items-start">
+                    <span class="bg-blue-100 text-brand rounded-full w-5 h-5 flex items-center justify-center text-xs mr-3 mt-0.5 flex-shrink-0">1</span>
+                    <span class="text-gray-600 text-sm">建议使用窄带噪音进行掩蔽治疗，每日2次，每次30分钟。</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="bg-blue-100 text-brand rounded-full w-5 h-5 flex items-center justify-center text-xs mr-3 mt-0.5 flex-shrink-0">2</span>
+                    <span class="text-gray-600 text-sm">保持规律作息，避免过度劳累和噪声环境。</span>
+                </li>
+            </ul>
+            
+            <button class="w-full mt-4 bg-gray-50 text-brand border border-brand/20 py-2 rounded-lg text-sm font-medium hover:bg-blue-50 transition-colors">
+                查看推荐治疗方案
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 pb-8 grid grid-cols-2 gap-4">
+        <button class="bg-white border border-gray-300 text-gray-700 py-3 rounded-lg font-medium text-lg shadow-sm">
+            分享报告
+        </button>
+        <button class="bg-brand text-white py-3 rounded-lg font-medium text-lg shadow-lg shadow-blue-500/30">
+            保存至档案
+        </button>
+    </div>
+</body>
+</html>

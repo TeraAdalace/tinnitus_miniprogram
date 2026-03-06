@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>处方详情</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-24 pt-12">
+    <!-- Navbar -->
+    <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-center border-b border-gray-200 z-50">
+        <h1 class="text-lg font-semibold">处方详情</h1>
+        <button class="absolute left-4 text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="p-4 space-y-4 mt-4">
+        
+        <!-- Header Info -->
+        <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">窄带噪音掩蔽方案 A</h1>
+            <div class="flex items-center text-sm text-gray-500 mb-4">
+                <div class="bg-blue-100 text-brand px-2 py-0.5 rounded text-xs font-medium mr-2">听力科</div>
+                <span>李医生</span>
+                <span class="mx-2">•</span>
+                <span>2023-10-25 开具</span>
+            </div>
+            <div class="bg-green-50 text-green-700 px-3 py-2 rounded-lg text-sm flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                处方有效中
+            </div>
+        </div>
+
+        <!-- Parameters -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="bg-gray-50 px-5 py-3 border-b border-gray-100 font-medium text-gray-700">治疗参数</div>
+            <div class="divide-y divide-gray-100">
+                <div class="flex justify-between p-4">
+                    <span class="text-gray-500">声音类型</span>
+                    <span class="font-medium text-gray-900">窄带噪音</span>
+                </div>
+                <div class="flex justify-between p-4">
+                    <span class="text-gray-500">中心频率</span>
+                    <span class="font-medium text-gray-900">4000 Hz</span>
+                </div>
+                <div class="flex justify-between p-4">
+                    <span class="text-gray-500">建议响度</span>
+                    <span class="font-medium text-gray-900">刚好掩蔽 (SL + 5dB)</span>
+                </div>
+                <div class="flex justify-between p-4">
+                    <span class="text-gray-500">单次时长</span>
+                    <span class="font-medium text-gray-900">30 分钟</span>
+                </div>
+                <div class="flex justify-between p-4">
+                    <span class="text-gray-500">每日频次</span>
+                    <span class="font-medium text-gray-900">2 次</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor's Note -->
+        <div class="bg-white p-5 rounded-xl shadow-sm">
+            <div class="font-medium text-gray-800 mb-2">医生备注</div>
+            <p class="text-gray-600 text-sm leading-relaxed">
+                请在安静环境下使用。音量不宜过大，以刚好听到治疗音且能听到环境声为宜。如治疗过程中出现耳鸣加重或头晕，请立即停止使用并复诊。
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Fixed Bottom Button -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 shadow-lg pb-8">
+        <button class="w-full bg-brand text-white py-3 rounded-lg font-bold text-lg shadow-lg shadow-blue-500/30 flex items-center justify-center">
+            <svg class="w-6 h-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            开始播放
+        </button>
+    </div>
+</body>
+</html>

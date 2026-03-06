@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康科普</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-20 pt-28">
+    <!-- Navbar & Search -->
+    <div class="fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-50">
+        <div class="h-12 flex items-center justify-center relative">
+            <h1 class="text-lg font-semibold">健康科普</h1>
+        </div>
+        <div class="px-4 pb-3">
+            <div class="relative">
+                <input type="text" placeholder="搜索文章、病因、治疗方法" class="w-full bg-gray-100 text-gray-700 text-sm rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Category Tabs -->
+        <div class="flex overflow-x-auto space-x-6 px-4 pb-0 scrollbar-hide">
+            <div class="pb-3 border-b-2 border-blue-600 text-blue-600 font-medium text-sm whitespace-nowrap">推荐</div>
+            <div class="pb-3 border-b-2 border-transparent text-gray-500 font-medium text-sm whitespace-nowrap">病因科普</div>
+            <div class="pb-3 border-b-2 border-transparent text-gray-500 font-medium text-sm whitespace-nowrap">康复治疗</div>
+            <div class="pb-3 border-b-2 border-transparent text-gray-500 font-medium text-sm whitespace-nowrap">心理疏导</div>
+            <div class="pb-3 border-b-2 border-transparent text-gray-500 font-medium text-sm whitespace-nowrap">生活方式</div>
+        </div>
+    </div>
+
+    <div class="p-4 space-y-4">
+        
+        <!-- Article Card 1 (Big Image) -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden active:scale-[0.98] transition-transform">
+            <div class="h-40 bg-gray-200 relative">
+                <img src="https://images.unsplash.com/photo-1516574187841-693083f69384?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Cover" class="w-full h-full object-cover">
+                <div class="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">3:45</div>
+            </div>
+            <div class="p-4">
+                <h3 class="font-bold text-gray-900 text-lg mb-2 leading-snug">为什么会耳鸣？揭秘耳鸣背后的生理机制</h3>
+                <div class="flex justify-between items-center text-xs text-gray-400">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-blue-50 text-blue-600 px-2 py-0.5 rounded">病因</span>
+                        <span>1.2w 阅读</span>
+                    </div>
+                    <span>2023-10-28</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Article Card 2 -->
+        <div class="bg-white p-4 rounded-xl shadow-sm flex space-x-4 active:scale-[0.98] transition-transform">
+            <div class="flex-1 flex flex-col justify-between">
+                <h3 class="font-bold text-gray-900 leading-snug">改善耳鸣的5个生活小习惯，你做对了吗？</h3>
+                <div class="flex items-center space-x-2 text-xs text-gray-400 mt-2">
+                    <span class="bg-green-50 text-green-600 px-2 py-0.5 rounded">生活</span>
+                    <span>856 阅读</span>
+                </div>
+            </div>
+            <div class="w-24 h-24 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                <img src="https://images.unsplash.com/photo-1544367563-12123d8965cd?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover">
+            </div>
+        </div>
+
+        <!-- Article Card 3 -->
+        <div class="bg-white p-4 rounded-xl shadow-sm flex space-x-4 active:scale-[0.98] transition-transform">
+            <div class="flex-1 flex flex-col justify-between">
+                <h3 class="font-bold text-gray-900 leading-snug">认知行为疗法（CBT）如何帮助缓解耳鸣焦虑</h3>
+                <div class="flex items-center space-x-2 text-xs text-gray-400 mt-2">
+                    <span class="bg-purple-50 text-purple-600 px-2 py-0.5 rounded">心理</span>
+                    <span>2.3k 阅读</span>
+                </div>
+            </div>
+            <div class="w-24 h-24 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                <img src="https://images.unsplash.com/photo-1527137342181-19aab11a8ee8?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover">
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

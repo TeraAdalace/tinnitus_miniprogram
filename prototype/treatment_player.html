@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>治疗播放</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        
+        /* Pulse Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .pulse-circle {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(0, 82, 217, 0.1);
+            width: 200px;
+            height: 200px;
+            animation: pulse-ring 3s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        .pulse-circle:nth-child(2) { animation-delay: 1s; }
+        .pulse-circle:nth-child(3) { animation-delay: 2s; }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #0052D9;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-white font-sans text-gray-900 h-screen flex flex-col pt-12">
+     <!-- Navbar -->
+     <div class="fixed top-0 left-0 right-0 bg-transparent h-12 flex items-center justify-center z-50">
+        <h1 class="text-lg font-medium text-gray-800">治疗中</h1>
+        <button class="absolute left-4 text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col items-center justify-center relative overflow-hidden">
+        
+        <!-- Background Circles -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="pulse-circle"></div>
+            <div class="pulse-circle"></div>
+            <div class="pulse-circle"></div>
+        </div>
+
+        <!-- Central Display -->
+        <div class="z-10 text-center mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">窄带噪音</h2>
+            <p class="text-gray-500 mb-8">4000 Hz</p>
+            
+            <div class="text-6xl font-thin font-mono text-gray-800 tabular-nums tracking-wider">
+                14:35
+            </div>
+            <p class="text-brand text-sm mt-2 font-medium">剩余时间</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="w-full px-8 z-10 mt-8">
+            
+            <!-- Volume -->
+            <div class="flex items-center space-x-4 mb-12">
+                <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <div class="flex-1 relative">
+                    <input type="range" min="0" max="100" value="45" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <span class="text-sm font-medium text-gray-600 w-8 text-right">45%</span>
+            </div>
+
+            <!-- Play Controls -->
+            <div class="flex items-center justify-center space-x-10">
+                <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-xs block mt-1">定时</span>
+                </button>
+
+                <button class="bg-brand text-white w-20 h-20 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/40 active:scale-95 transition-transform">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+
+                <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="text-xs block mt-1">记录</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
