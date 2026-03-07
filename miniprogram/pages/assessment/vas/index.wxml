@@ -1,0 +1,53 @@
+<view class="container">
+  <!-- Progress -->
+  <view class="progress-bar">
+    <t-progress percentage="33" theme="plump" />
+  </view>
+
+  <!-- VAS Section -->
+  <view class="section-card">
+    <view class="section-title">耳鸣烦躁程度 (VAS)</view>
+    <view class="section-desc">请评估您过去一周内耳鸣对您的困扰程度 (0-10)</view>
+    
+    <view class="slider-labels">
+      <text>无困扰 (0)</text>
+      <text>极度困扰 (10)</text>
+    </view>
+    
+    <view class="slider-container">
+      <t-slider value="{{vasValue}}" min="{{0}}" max="{{10}}" label="${value}" bind:change="onVasChange" />
+    </view>
+    
+    <view class="score-display">
+      <text class="score-label">当前评分</text>
+      <text class="score-value">{{vasValue}}</text>
+    </view>
+  </view>
+
+  <!-- Basic Questions -->
+  <view class="section-card">
+    <view class="section-title">基本情况</view>
+    
+    <view class="question-item">
+      <view class="question-text">您的耳鸣持续了多长时间？</view>
+      <t-radio-group value="{{duration}}" bind:change="onDurationChange">
+        <t-radio value="1" label="少于3个月" />
+        <t-radio value="2" label="3-6个月" />
+        <t-radio value="3" label="6个月以上" />
+      </t-radio-group>
+    </view>
+
+    <view class="question-item">
+      <view class="question-text">耳鸣出现的频率？</view>
+      <t-radio-group value="{{frequency}}" bind:change="onFrequencyChange">
+        <t-radio value="1" label="偶尔出现" />
+        <t-radio value="2" label="持续存在" />
+      </t-radio-group>
+    </view>
+  </view>
+
+  <!-- Bottom Button -->
+  <view class="bottom-bar">
+    <t-button theme="primary" block size="large" content="下一步" bindtap="onNext" />
+  </view>
+</view>

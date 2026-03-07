@@ -1,0 +1,37 @@
+<view class="container">
+  <!-- Tabs -->
+  <t-tabs defaultValue="0" bind:change="onTabsChange" theme="line">
+    <t-tab-panel label="检测记录" value="0" />
+    <t-tab-panel label="治疗记录" value="1" />
+  </t-tabs>
+
+  <view class="content">
+    <block wx:if="{{currentTab === '0'}}">
+      <!-- Detection Records -->
+      <view class="record-list">
+        <view class="record-item" wx:for="{{detectionRecords}}" wx:key="id" bindtap="onGoReport" data-id="{{item.id}}">
+          <view class="record-left">
+            <view class="record-main">
+              <text class="score">{{item.score}} 分</text>
+              <t-tag theme="danger" variant="light" size="small">{{item.grade}}</t-tag>
+            </view>
+            <view class="record-sub">
+              <text class="vas-label">VAS: {{item.vas}}</text>
+              <text class="date">{{item.date}}</text>
+            </view>
+          </view>
+          <t-icon name="chevron-right" color="#ccc" />
+        </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <!-- Treatment Records -->
+      <view class="record-list">
+        <view class="empty-state">
+          <text>暂无治疗记录</text>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

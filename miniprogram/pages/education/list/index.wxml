@@ -1,0 +1,66 @@
+<view class="container">
+  <!-- Search -->
+  <view class="search-box">
+    <t-search placeholder="搜索文章、病因、治疗方法" />
+  </view>
+
+  <!-- Category Tabs -->
+  <view class="category-tabs">
+    <scroll-view scroll-x class="tabs-scroll" enable-flex>
+      <view class="tab-item active">推荐</view>
+      <view class="tab-item">病因科普</view>
+      <view class="tab-item">康复治疗</view>
+      <view class="tab-item">心理疏导</view>
+      <view class="tab-item">生活方式</view>
+    </scroll-view>
+  </view>
+
+  <!-- Article List -->
+  <view class="article-list">
+    <!-- Big Card -->
+    <view class="article-card-big" bindtap="onGoDetail">
+      <view class="cover-box-big">
+        <t-image src="https://images.unsplash.com/photo-1516574187841-693083f69384?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" width="100%" height="320rpx" mode="aspectFill" />
+        <view class="duration-badge">3:45</view>
+      </view>
+      <view class="card-content">
+        <view class="card-title">为什么会耳鸣？揭秘耳鸣背后的生理机制</view>
+        <view class="card-meta">
+          <view class="meta-left">
+            <t-tag theme="primary" variant="light" size="small" style="margin-right: 16rpx;">病因</t-tag>
+            <text>1.2w 阅读</text>
+          </view>
+          <text class="meta-date">2023-10-28</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Small Card 1 -->
+    <view class="article-card-small" bindtap="onGoDetail">
+      <view class="small-content">
+        <view class="small-title">改善耳鸣的5个生活小习惯，你做对了吗？</view>
+        <view class="card-meta">
+          <view class="meta-left">
+            <t-tag theme="success" variant="light" size="small" style="margin-right: 16rpx;">生活</t-tag>
+            <text>856 阅读</text>
+          </view>
+        </view>
+      </view>
+      <t-image src="https://images.unsplash.com/photo-1544367563-12123d8965cd?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" width="180rpx" height="180rpx" mode="aspectFill" class="small-cover" />
+    </view>
+
+    <!-- Small Card 2 -->
+    <view class="article-card-small" bindtap="onGoDetail">
+      <view class="small-content">
+        <view class="small-title">认知行为疗法（CBT）如何帮助缓解耳鸣焦虑</view>
+        <view class="card-meta">
+          <view class="meta-left">
+            <t-tag theme="warning" variant="light" size="small" style="margin-right: 16rpx;">心理</t-tag>
+            <text>2.3k 阅读</text>
+          </view>
+        </view>
+      </view>
+      <t-image src="https://images.unsplash.com/photo-1527137342181-19aab11a8ee8?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80" width="180rpx" height="180rpx" mode="aspectFill" class="small-cover" />
+    </view>
+  </view>
+</view>

@@ -1,0 +1,43 @@
+<view class="container">
+  <!-- Avatar Edit -->
+  <view class="avatar-edit-section">
+    <view class="avatar-wrapper">
+      <t-avatar image="{{userInfo.avatar}}" size="large" shape="circle" />
+      <view class="camera-icon">
+        <t-icon name="camera" size="16" color="#fff" />
+      </view>
+    </view>
+    <view class="edit-tip">点击更换头像</view>
+  </view>
+
+  <!-- Form -->
+  <view class="form-section">
+    <t-cell-group>
+      <t-cell title="昵称">
+        <t-input slot="note" value="{{userInfo.nickname}}" borderless align="right" placeholder="请输入昵称" bindchange="onNicknameInput" />
+      </t-cell>
+      <t-cell title="性别" arrow note="{{userInfo.gender}}" bind:click="onSelectGender" />
+      <t-cell title="出生日期" arrow note="{{userInfo.birthday}}" bind:click="onSelectBirthday" />
+      <t-cell title="手机号码" arrow note="{{userInfo.phone || '未绑定'}}" bind:click="onEditPhone" />
+    </t-cell-group>
+  </view>
+
+  <!-- Submit Button -->
+  <view class="footer">
+    <t-button theme="primary" size="large" block bind:tap="onSave">保存修改</t-button>
+  </view>
+
+  <!-- Pickers (Placeholders) -->
+  <t-picker
+    visible="{{genderVisible}}"
+    value="{{[userInfo.gender]}}"
+    data-key="gender"
+    title="选择性别"
+    cancelBtn="取消"
+    confirmBtn="确认"
+    bindconfirm="onPickerConfirm"
+    bindcancel="onPickerCancel"
+  >
+    <t-picker-item options="{{genderOptions}}" />
+  </t-picker>
+</view>

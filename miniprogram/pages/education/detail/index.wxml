@@ -1,0 +1,55 @@
+<view class="container">
+  <view class="content-wrapper">
+    <view class="article-header">
+      <view class="title">为什么会耳鸣？揭秘耳鸣背后的生理机制</view>
+      <view class="author-info">
+        <t-image src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" width="80rpx" height="80rpx" shape="circle" class="avatar" />
+        <view class="author-text">
+          <view class="name">张医生</view>
+          <view class="desc">2023-10-28 · 听力科主治医师</view>
+        </view>
+        <t-button size="small" theme="light" variant="outline">关注</t-button>
+      </view>
+    </view>
+
+    <t-image src="https://images.unsplash.com/photo-1516574187841-693083f69384?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" width="100%" height="360rpx" mode="aspectFill" class="cover-image" />
+
+    <view class="article-body">
+      <view class="p">耳鸣并不是一种独立的疾病，而是一种症状。它可能由多种原因引起，包括长期暴露在噪音环境、耳部感染、耳垢堵塞，甚至是压力和焦虑。</view>
+      
+      <view class="h2">大脑的"幻觉"</view>
+      <view class="p">当听觉系统受到损伤（例如听力下降）时，大脑为了"补偿"缺失的声音信号，会增加听觉中枢的活跃度。这种异常的神经活动被大脑解读为声音，这就是耳鸣的来源。</view>
+      
+      <view class="h2">如何缓解？</view>
+      <view class="p">目前尚无特效药可以彻底"治愈"耳鸣，但声治疗（如掩蔽疗法）、认知行为疗法（CBT）以及放松训练都被证明是有效的管理手段。</view>
+      <view class="p">保持良好的心态，学会与耳鸣"和平共处"，是治疗的关键一步。</view>
+    </view>
+
+    <view class="related-section">
+      <view class="related-title">相关阅读</view>
+      <view class="tags">
+        <t-tag size="small" variant="light" style="margin-right: 16rpx;">耳鸣机制</t-tag>
+        <t-tag size="small" variant="light" style="margin-right: 16rpx;">听力保护</t-tag>
+        <t-tag size="small" variant="light">声治疗</t-tag>
+      </view>
+    </view>
+  </view>
+
+  <!-- Bottom Bar -->
+  <view class="bottom-bar">
+    <view class="comment-input">写评论...</view>
+    <view class="actions">
+      <view class="action-item">
+        <t-icon name="chat" size="24" color="#6b7280" />
+        <t-badge count="12" offset="[-5, -5]" class="badge" />
+      </view>
+      <view class="action-item">
+        <t-icon name="thumb-up" size="24" color="#6b7280" />
+        <t-badge count="56" offset="[-5, -5]" class="badge" />
+      </view>
+      <view class="action-item">
+        <t-icon name="star" size="24" color="#6b7280" />
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,151 @@
+.container {
+  min-height: 100vh;
+  background-color: #f6f6f6;
+  padding: 32rpx;
+  padding-bottom: 180rpx;
+}
+
+/* Score Card */
+.score-card {
+  background: white;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.05);
+  margin-bottom: 32rpx;
+}
+
+.score-bg {
+  background-color: #0052D9;
+  padding: 48rpx;
+  text-align: center;
+  color: white;
+}
+
+.score-title {
+  font-size: 28rpx;
+  color: #bfdbfe;
+  margin-bottom: 8rpx;
+}
+
+.score-value {
+  font-size: 96rpx;
+  font-weight: bold;
+  line-height: 1;
+  margin-bottom: 16rpx;
+}
+
+.grade-tag {
+  display: inline-block;
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 8rpx 24rpx;
+  border-radius: 32rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.score-details {
+  display: flex;
+  padding: 32rpx 0;
+}
+
+.detail-item {
+  flex: 1;
+  text-align: center;
+}
+
+.border-left {
+  border-left: 1rpx solid #f3f4f6;
+}
+
+.detail-label {
+  font-size: 24rpx;
+  color: #9ca3af;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.detail-val {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1f2937;
+}
+
+.val-small {
+  font-size: 24rpx;
+  color: #9ca3af;
+  font-weight: normal;
+}
+
+.text-sm {
+  font-size: 28rpx;
+}
+
+/* Common Card */
+.card {
+  background: white;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 24rpx;
+}
+
+.card-content {
+  font-size: 28rpx;
+  color: #4b5563;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.recommend-list {
+  margin-bottom: 32rpx;
+}
+
+.recommend-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 24rpx;
+  font-size: 28rpx;
+  color: #4b5563;
+}
+
+.index-badge {
+  background-color: #eff6ff;
+  color: #0052D9;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 40rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+  flex-shrink: 0;
+  margin-right: 24rpx;
+  margin-top: 4rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 32rpx;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
+  z-index: 100;
+  display: flex;
+  gap: 32rpx;
+}
+
+.btn-wrapper {
+  flex: 1;
+}

@@ -1,0 +1,146 @@
+.container {
+  min-height: 100vh;
+  background-color: #f6f6f6;
+  padding-top: 180rpx; /* Space for fixed header */
+}
+
+.search-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 16rpx 24rpx;
+  z-index: 50;
+}
+
+.category-tabs {
+  position: fixed;
+  top: 100rpx; /* Approximate height of search box */
+  left: 0;
+  right: 0;
+  background: white;
+  z-index: 40;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.tabs-scroll {
+  display: flex;
+  padding: 0 32rpx;
+  height: 80rpx;
+  align-items: center;
+}
+
+.tab-item {
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #6b7280;
+  height: 80rpx;
+  line-height: 80rpx;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tab-item.active {
+  color: #0052D9;
+  font-weight: 500;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20%;
+  width: 60%;
+  height: 4rpx;
+  background-color: #0052D9;
+  border-radius: 4rpx;
+}
+
+.article-list {
+  padding: 32rpx;
+}
+
+/* Big Card */
+.article-card-big {
+  background: white;
+  border-radius: 24rpx;
+  overflow: hidden;
+  margin-bottom: 32rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+}
+
+.cover-box-big {
+  position: relative;
+}
+
+.duration-badge {
+  position: absolute;
+  bottom: 16rpx;
+  right: 16rpx;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.card-content {
+  padding: 24rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 16rpx;
+  line-height: 1.4;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 24rpx;
+  color: #9ca3af;
+}
+
+.meta-left {
+  display: flex;
+  align-items: center;
+}
+
+/* Small Card */
+.article-card-small {
+  background: white;
+  border-radius: 24rpx;
+  overflow: hidden;
+  margin-bottom: 32rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+  display: flex;
+  padding: 24rpx;
+}
+
+.small-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-right: 24rpx;
+}
+
+.small-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1f2937;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.small-cover {
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}

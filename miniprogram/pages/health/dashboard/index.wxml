@@ -1,0 +1,87 @@
+<view class="container">
+  <!-- Summary Card -->
+  <view class="summary-card" style="width: 700rpx; display: block; box-sizing: border-box; left: 0rpx; top: 0rpx">
+    <view class="summary-bg-decoration"></view>
+    <view class="summary-header">
+      <text class="summary-title">最近一次检测 (10-27)</text>
+      <t-tag theme="warning" variant="light-outline" size="small">重度</t-tag>
+    </view>
+    <view class="summary-content">
+      <view class="score-main">
+        <text class="score-value">58</text>
+        <text class="score-label">分 (THI)</text>
+      </view>
+      <view class="score-sub">
+        <text class="sub-label">VAS</text>
+        <text class="sub-value">7</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Quick Actions -->
+  <view class="quick-actions">
+    <view class="action-card" bindtap="onGoHistory">
+      <view class="icon-circle icon-blue">
+        <t-icon name="assignment" size="24" color="#0052D9" />
+      </view>
+      <text class="action-text">开始检测</text>
+    </view>
+    <view class="action-card" bindtap="onGoHistory">
+      <view class="icon-circle icon-blue">
+        <t-icon name="assignment" size="24" color="#0052D9" />
+      </view>
+      <text class="action-text">检测记录</text>
+    </view>
+    <view class="action-card" bindtap="onGoTreatment">
+      <view class="icon-circle icon-green">
+        <t-icon name="history" size="24" color="#00A870" />
+      </view>
+      <text class="action-text">治疗记录</text>
+    </view>
+    <view class="action-card" bindtap="onGoTreatment">
+      <view class="icon-circle icon-green">
+        <t-icon name="history" size="24" color="#00A870" />
+      </view>
+      <text class="action-text">复诊预约</text>
+    </view>
+  </view>
+
+  <!-- Compliance Chart -->
+  <view class="section-card" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="section-header">
+      <text class="section-title">本周治疗依从性</text>
+      <text class="compliance-value">80%</text>
+    </view>
+    <t-progress percentage="80" theme="plump" />
+    <view class="compliance-desc">目标: 14小时 / 已完成: 11.2小时</view>
+  </view>
+
+  <!-- Trend Chart (Simulated) -->
+  <view class="section-card" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="section-header">
+      <text class="section-title">THI 趋势</text>
+    </view>
+    <view class="chart-container">
+      <view class="chart-item">
+        <view class="bar bar-1"></view>
+        <text class="chart-label">10/1</text>
+      </view>
+      <view class="chart-item">
+        <view class="bar bar-2"></view>
+        <text class="chart-label">10/8</text>
+      </view>
+      <view class="chart-item">
+        <view class="bar bar-3"></view>
+        <text class="chart-label">10/15</text>
+      </view>
+      <view class="chart-item">
+        <view class="bar bar-4"></view>
+        <text class="chart-label">10/22</text>
+      </view>
+      <view class="chart-item">
+        <view class="bar bar-5 active"></view>
+        <text class="chart-label active">10/27</text>
+      </view>
+    </view>
+  </view>
+</view>

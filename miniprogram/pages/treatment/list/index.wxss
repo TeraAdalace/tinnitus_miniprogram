@@ -1,0 +1,98 @@
+.container {
+  min-height: 100vh;
+  background-color: #f6f6f6;
+  align-items: stretch;
+}
+
+.content {
+  padding: 32rpx;
+}
+
+.prescription-card {
+  background: white;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 32rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+}
+
+.status-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 8rpx 16rpx;
+  border-bottom-left-radius: 16rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.status-badge.success {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+.status-badge.warning {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24rpx;
+}
+
+.card-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 8rpx;
+}
+
+.card-date {
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.card-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-blue { background-color: #eff6ff; }
+.icon-purple { background-color: #f5f3ff; }
+
+.card-params {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16rpx;
+  margin-bottom: 32rpx;
+}
+
+.param-item {
+  background-color: #f9fafb;
+  padding: 16rpx;
+  border-radius: 12rpx;
+  text-align: center;
+}
+
+.param-label {
+  display: block;
+  font-size: 24rpx;
+  color: #9ca3af;
+  margin-bottom: 4rpx;
+}
+
+.param-value {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1f2937;
+}

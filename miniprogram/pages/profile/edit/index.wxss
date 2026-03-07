@@ -1,0 +1,64 @@
+.container {
+  min-height: 100vh;
+  background-color: #f6f6f6;
+  padding-bottom: 120rpx;
+  align-items: stretch;
+}
+
+.avatar-edit-section {
+  background-color: #fff;
+  padding: 64rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.avatar-wrapper {
+  position: relative;
+  margin-bottom: 16rpx;
+}
+
+.camera-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #fff;
+}
+
+.edit-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.form-section {
+  background-color: #fff;
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 32rpx;
+  background-color: #fff;
+  border-top: 1rpx solid #eee;
+  z-index: 100;
+}
+
+/* Customizing TDesign components */
+.t-input {
+  --td-input-bg-color: transparent;
+}
+
+.t-cell {
+  --td-cell-note-color: #333;
+}

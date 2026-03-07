@@ -1,0 +1,39 @@
+<view class="container">
+  <!-- Header Info -->
+  <view class="header-card">
+    <view class="title">窄带噪音掩蔽方案 A</view>
+    <view class="sub-info">
+      <view class="dept-tag">听力科</view>
+      <text class="doctor-name">李医生</text>
+      <text class="separator">•</text>
+      <text class="date">2023-10-25 开具</text>
+    </view>
+    <view class="status-box">
+      <t-icon name="check-circle-filled" size="16" color="#00A870" style="margin-right: 8rpx;" />
+      <text>处方有效中</text>
+    </view>
+  </view>
+
+  <!-- Parameters -->
+  <view class="params-card">
+    <view class="params-header">治疗参数</view>
+    <t-cell-group>
+      <t-cell title="声音类型" note="窄带噪音" />
+      <t-cell title="中心频率" note="4000 Hz" />
+      <t-cell title="建议响度" note="刚好掩蔽 (SL + 5dB)" />
+      <t-cell title="单次时长" note="30 分钟" />
+      <t-cell title="每日频次" note="2 次" />
+    </t-cell-group>
+  </view>
+
+  <!-- Doctor's Note -->
+  <view class="note-card">
+    <view class="note-title">医生备注</view>
+    <text class="note-content">请在安静环境下使用。音量不宜过大，以刚好听到治疗音且能听到环境声为宜。如治疗过程中出现耳鸣加重或头晕，请立即停止使用并复诊。</text>
+  </view>
+
+  <!-- Bottom Button -->
+  <view class="bottom-bar">
+    <t-button theme="primary" block size="large" icon="play-circle" content="开始播放" bindtap="onStartPlay" />
+  </view>
+</view>

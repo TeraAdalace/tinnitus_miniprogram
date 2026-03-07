@@ -1,0 +1,68 @@
+<view class="container">
+  <t-tabs defaultValue="0" bind:change="onTabsChange" theme="line">
+    <t-tab-panel label="进行中 (2)" value="0" />
+    <t-tab-panel label="已结束" value="1" />
+  </t-tabs>
+
+  <view class="content">
+    <block wx:if="{{currentTab === '0'}}">
+      <!-- Prescription 1 -->
+      <view class="prescription-card" bindtap="onGoDetail">
+        <view class="status-badge success">生效中</view>
+        <view class="card-header">
+          <view class="card-info">
+            <view class="card-title">窄带噪音掩蔽方案 A</view>
+            <view class="card-date">开具时间: 2023-10-25</view>
+          </view>
+          <view class="card-icon icon-blue">
+            <t-icon name="sound" size="24" color="#0052D9" />
+          </view>
+        </view>
+        <view class="card-params">
+          <view class="param-item">
+            <text class="param-label">频率</text>
+            <text class="param-value">4000Hz</text>
+          </view>
+          <view class="param-item">
+            <text class="param-label">类型</text>
+            <text class="param-value">窄带噪音</text>
+          </view>
+          <view class="param-item">
+            <text class="param-label">时长</text>
+            <text class="param-value">30分钟</text>
+          </view>
+        </view>
+        <t-button theme="primary" block icon="play-circle" content="开始治疗" bindtap="onStartTreatment" />
+      </view>
+
+      <!-- Prescription 2 -->
+      <view class="prescription-card" bindtap="onGoDetail">
+        <view class="status-badge warning">即将到期</view>
+        <view class="card-header">
+          <view class="card-info">
+            <view class="card-title">全频白噪音放松</view>
+            <view class="card-date">开具时间: 2023-10-20</view>
+          </view>
+          <view class="card-icon icon-purple">
+            <t-icon name="sound" size="24" color="#7C3AED" />
+          </view>
+        </view>
+        <view class="card-params">
+          <view class="param-item">
+            <text class="param-label">频率</text>
+            <text class="param-value">全频</text>
+          </view>
+          <view class="param-item">
+            <text class="param-label">类型</text>
+            <text class="param-value">白噪音</text>
+          </view>
+          <view class="param-item">
+            <text class="param-label">时长</text>
+            <text class="param-value">15分钟</text>
+          </view>
+        </view>
+        <t-button theme="default" variant="outline" block content="查看详情" />
+      </view>
+    </block>
+  </view>
+</view>

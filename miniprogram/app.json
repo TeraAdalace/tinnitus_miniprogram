@@ -1,13 +1,68 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/logs/logs"
+    "pages/health/dashboard/index",
+    "pages/health/history/index",
+    "pages/treatment/list/index",
+    "pages/treatment/detail/index",
+    "pages/treatment/player/index",
+    "pages/assessment/vas/index",
+    "pages/assessment/thi/index",
+    "pages/assessment/report/index",
+    "pages/education/list/index",
+    "pages/education/detail/index",
+    "pages/profile/index/index",
+    "pages/profile/edit/index"
   ],
   "window": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "Weixin",
-    "navigationBarBackgroundColor": "#ffffff"
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "耳鸣诊疗系统",
+    "navigationBarTextStyle": "black"
   },
-  "componentFramework": "glass-easel",
-  "lazyCodeLoading": "requiredComponents"
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#0052D9",
+    "backgroundColor": "#fff",
+    "list": [
+      {
+        "pagePath": "pages/health/dashboard/index",
+        "text": "健康"
+      },
+      {
+        "pagePath": "pages/treatment/list/index",
+        "text": "治疗"
+      },
+      {
+        "pagePath": "pages/education/list/index",
+        "text": "科普"
+      },
+      {
+        "pagePath": "pages/profile/index/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-cell": "tdesign-miniprogram/cell/cell",
+    "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
+    "t-grid": "tdesign-miniprogram/grid/grid",
+    "t-grid-item": "tdesign-miniprogram/grid-item/grid-item",
+    "t-image": "tdesign-miniprogram/image/image",
+    "t-tabs": "tdesign-miniprogram/tabs/tabs",
+    "t-tab-panel": "tdesign-miniprogram/tab-panel/tab-panel",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "t-progress": "tdesign-miniprogram/progress/progress",
+    "t-slider": "tdesign-miniprogram/slider/slider",
+    "t-radio": "tdesign-miniprogram/radio/radio",
+    "t-radio-group": "tdesign-miniprogram/radio-group/radio-group",
+    "t-picker": "tdesign-miniprogram/picker/picker",
+    "t-search": "tdesign-miniprogram/search/search",
+    "t-fab": "tdesign-miniprogram/fab/fab",
+    "t-avatar": "tdesign-miniprogram/avatar/avatar",
+    "t-input": "tdesign-miniprogram/input/input",
+    "t-badge": "tdesign-miniprogram/badge/badge"
+  },
+  "sitemapLocation": "sitemap.json"
 }

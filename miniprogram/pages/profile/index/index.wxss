@@ -1,0 +1,9 @@
+.loading-container {
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 24rpx;
+  margin-bottom: 32rpx;
+}

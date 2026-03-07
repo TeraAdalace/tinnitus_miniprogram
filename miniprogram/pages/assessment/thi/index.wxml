@@ -1,0 +1,64 @@
+<view class="container">
+  <!-- Progress -->
+  <view class="progress-bar">
+    <t-progress percentage="66" theme="plump" />
+  </view>
+
+  <view class="info-banner">
+    <t-icon name="info-circle" size="20" style="margin-right: 16rpx;" />
+    <text>共 25 题，请根据您的实际情况选择最符合的选项。</text>
+  </view>
+
+  <view class="question-list">
+    <!-- Q1 -->
+    <view class="question-card">
+      <view class="question-header">
+        <text class="q-text">1. 因为耳鸣，您很难集中注意力吗？</text>
+        <text class="q-index">1/25</text>
+      </view>
+      <view class="options">
+        <view class="option-btn active">是 (4)</view>
+        <view class="option-btn">有时 (2)</view>
+        <view class="option-btn">否 (0)</view>
+      </view>
+    </view>
+
+    <!-- Q2 -->
+    <view class="question-card">
+      <view class="question-header">
+        <text class="q-text">2. 耳鸣的响度让您很难听清别人的话吗？</text>
+        <text class="q-index">2/25</text>
+      </view>
+      <view class="options">
+        <view class="option-btn">是 (4)</view>
+        <view class="option-btn active">有时 (2)</view>
+        <view class="option-btn">否 (0)</view>
+      </view>
+    </view>
+
+    <!-- Q3 -->
+    <view class="question-card">
+      <view class="question-header">
+        <text class="q-text">3. 耳鸣让您感到生气吗？</text>
+        <text class="q-index">3/25</text>
+      </view>
+      <view class="options">
+        <view class="option-btn">是 (4)</view>
+        <view class="option-btn">有时 (2)</view>
+        <view class="option-btn active">否 (0)</view>
+      </view>
+    </view>
+
+    <view class="more-text">... 更多题目 ...</view>
+  </view>
+
+  <!-- Bottom Buttons -->
+  <view class="bottom-bar">
+    <view class="btn-wrapper">
+      <t-button theme="default" size="large" block bindtap="onPrev">上一步</t-button>
+    </view>
+    <view class="btn-wrapper">
+      <t-button theme="primary" size="large" block bindtap="onSubmit">提交评估</t-button>
+    </view>
+  </view>
+</view>

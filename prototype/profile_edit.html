@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑资料</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        .cell-hover:active { background-color: #f3f3f3; }
+        /* TDesign style input focus */
+        .t-input:focus { outline: none; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-20 pt-12">
+    <!-- Navbar -->
+    <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-between px-4 border-b border-gray-200 z-50">
+        <a href="profile.html" class="p-2 -ml-2 text-gray-600">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </a>
+        <h1 class="text-lg font-semibold">编辑个人资料</h1>
+        <div class="w-8"></div> <!-- Spacer for center alignment -->
+    </div>
+
+    <div class="p-4 space-y-6">
+        
+        <!-- Avatar Upload -->
+        <div class="flex flex-col items-center justify-center py-6">
+            <div class="relative mb-3">
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-1.2.1&auto=format&fit=crop&w=150&q=80" alt="Avatar" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-sm">
+                <div class="absolute bottom-0 right-0 bg-gray-800 text-white p-1.5 rounded-full border-2 border-white cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+            </div>
+            <span class="text-sm text-gray-500">点击更换头像</span>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <!-- Nickname -->
+            <div class="p-4 border-b border-gray-100 flex items-center">
+                <label class="w-20 text-gray-600">昵称</label>
+                <input type="text" value="用户昵称" class="flex-1 text-right text-gray-900 t-input" placeholder="请输入昵称">
+            </div>
+
+            <!-- Gender -->
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                <label class="w-20 text-gray-600">性别</label>
+                <div class="flex items-center space-x-1 text-gray-900">
+                    <span>男</span>
+                    <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Birth Date -->
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                <label class="w-20 text-gray-600">出生日期</label>
+                <div class="flex items-center space-x-1 text-gray-900">
+                    <span>1990-01-01</span>
+                    <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="p-4 flex items-center justify-between">
+                <label class="w-20 text-gray-600">手机号码</label>
+                <div class="flex items-center space-x-1 text-gray-900">
+                    <span>138****0000</span>
+                    <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="px-4 mt-8">
+            <button class="w-full bg-brand text-white font-bold py-3 rounded-lg shadow-md hover:bg-blue-700 transition-colors active:scale-95">
+                保存修改
+            </button>
+        </div>
+
+    </div>
+</body>
+</html>
