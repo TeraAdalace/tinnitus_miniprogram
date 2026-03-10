@@ -1,32 +1,100 @@
 <view class="container">
-  <!-- User Info Card -->
-  <view class="user-card" wx:if="{{!loading}}">
-    <view class="avatar-section">
-      <t-avatar image="{{userInfo.avatar}}" size="large" />
-    </view>
-    <view class="info-section">
-      <view class="nickname">{{userInfo.nickname}}</view>
-      <view class="phone-box">
-        <t-icon name="mobile" size="16" color="#999" />
-        <text class="phone-text">{{userInfo.phone ? userInfo.phone : '未绑定手机号'}}</text>
-        <t-button wx:if="{{!userInfo.phone}}" theme="primary" size="extra-small" variant="text" style="padding: 0; margin-left: 8rpx;">去绑定</t-button>
+  <!-- 未登录界面 -->
+  <view class="login-container" wx:if="{{!isLogin}}">
+    <view class="login-card">
+      <view class="login-icon">
+        <t-icon name="user" size="120rpx" color="#0052d9" />
       </view>
+      <view class="login-title">欢迎登录</view>
+      <view class="login-desc">登录后可查看个人资料和管理处方</view>
+      <t-button 
+        theme="primary" 
+        size="large" 
+        class="login-btn"
+        bind:tap="onWechatLogin"
+        loading="{{loading}}"
+      >
+        <t-icon name="logo-wechat" size="18" slot="icon" />
+        微信登录
+      </t-button>
     </view>
   </view>
-  
-  <view class="loading-container" wx:else>
-    <t-loading theme="circular" size="40rpx" text="加载中..." />
-  </view>
 
-  <!-- Menu List -->
-  <view class="menu-group">
-    <t-cell title="个人资料" hover arrow leftIcon="user" bind:click="onEditProfile" />
-    <t-cell title="我的处方" hover arrow leftIcon="assignment" />
-    <t-cell title="我的收藏" hover arrow leftIcon="star" />
-  </view>
+  <!-- 已登录界面 -->
+  <view wx:else class="profile-container">
+    <!-- 用户信息卡片 -->
+    <t-card 
+      class="user-info-card"
+      bordered="{{false}}"
+      shadow="{{true}}"
+    >
+      <view class="user-card-content">
+        <view class="avatar-section">
+          <image
+            class="user-avatar"
+            src="{{userInfo.avatar}}"
+            mode="aspectFill"
+            bind:tap="onPreviewAvatar"
+            bind:error="onAvatarError"
+          />
+          <view class="avatar-actions">
+            <t-button
+              size="extra-small"
+              variant="outline"
+              theme="primary"
+              class="avatar-btn"
+              bind:tap="onPreviewAvatar"
+            >
+              查看
+            </t-button>
+            <t-button
+              size="extra-small"
+              variant="outline"
+              theme="primary"
+              class="avatar-btn"
+              bind:tap="onChangeAvatar"
+            >
+              修改
+            </t-button>
+          </view>
+        </view>
+        <view class="info-section">
+          <view class="nickname-row">
+            <text class="nickname">{{userInfo.nickname}}</text>
+            <t-icon name="edit" size="16" color="#0052d9" class="edit-icon" bind:tap="onEditProfile" />
+          </view>
+          <view class="phone-row">
+            <t-icon name="mobile" size="16" color="#999" />
+            <text class="phone-text">{{userInfo.phone ? userInfo.phone : '未绑定手机号'}}</text>
+            <t-button wx:if="{{!userInfo.phone}}" 
+              theme="primary" 
+              size="extra-small" 
+              variant="text" 
+              class="bind-btn"
+            >
+              去绑定
+            </t-button>
+          </view>
+        </view>
+      </view>
+    </t-card>
 
-  <view class="menu-group">
-    <t-cell title="设置" hover arrow leftIcon="setting" />
-    <t-cell title="关于我们" hover arrow leftIcon="info-circle" />
+    <!-- 功能菜单 -->
+    <view class="menu-section">
+      <view class="section-title">我的服务</view>
+      <t-cell-group class="menu-group">
+        <t-cell title="个人资料" hover arrow leftIcon="user" bind:click="onEditProfile" note="管理您的个人信息" />
+        <t-cell title="我的处方" hover arrow leftIcon="assignment" note="查看历史处方记录" />
+        <t-cell title="我的收藏" hover arrow leftIcon="star" note="收藏的药方和内容" />
+      </t-cell-group>
+    </view>
+
+    <view class="menu-section">
+      <view class="section-title">更多设置</view>
+      <t-cell-group class="menu-group">
+        <t-cell title="设置" hover arrow leftIcon="setting" note="应用设置和偏好" />
+        <t-cell title="关于我们" hover arrow leftIcon="info-circle" note="版本信息和使用帮助" />
+      </t-cell-group>
+    </view>
   </view>
 </view>

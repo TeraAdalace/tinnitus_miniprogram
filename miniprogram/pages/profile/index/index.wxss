@@ -1,3 +1,175 @@
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+/* 未登录界面样式 */
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 32rpx;
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(180deg, #e8f3ff 0%, #ffffff 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 500rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 40rpx;
+  background: #ffffff;
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 82, 217, 0.1);
+}
+
+.login-icon {
+  margin-bottom: 40rpx;
+}
+
+.login-title {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.login-desc {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 80rpx;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.login-btn {
+  width: 100%;
+  height: 96rpx;
+  font-size: 32rpx;
+  border-radius: 48rpx;
+}
+
+/* 已登录界面样式 */
+.profile-container {
+  width: 100%;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+.user-info-card {
+  width: 100%;
+  margin-bottom: 32rpx;
+  border-radius: 24rpx !important;
+  overflow: hidden;
+}
+
+.user-card-content {
+  display: flex;
+  align-items: flex-start;
+  padding: 40rpx;
+}
+
+.avatar-section {
+  position: relative;
+  margin-right: 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.avatar-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.avatar-btn {
+  font-size: 22rpx;
+  padding: 8rpx 16rpx;
+  min-width: 60rpx;
+}
+
+.user-avatar {
+  width: 120rpx !important;
+  height: 120rpx !important;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  display: block;
+}
+
+.vip-tag {
+  position: absolute;
+  bottom: -8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.info-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.nickname-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.nickname {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.edit-icon {
+  padding: 8rpx;
+}
+
+.phone-row,
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.phone-text,
+.info-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.bind-btn {
+  font-size: 24rpx;
+  padding: 0;
+  margin-left: 8rpx;
+}
+
+/* 菜单部分 */
+.menu-section {
+  margin-bottom: 32rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  color: #999;
+  padding: 16rpx 24rpx;
+  font-weight: 500;
+}
+
+.menu-group {
+  width: 100%;
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* 原有样式保留 */
 .loading-container {
   height: 200rpx;
   display: flex;
