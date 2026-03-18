@@ -8,38 +8,59 @@
 
   <!-- Central Display -->
   <view class="display-area">
-    <view class="sound-name">窄带噪音</view>
-    <view class="sound-freq">4000 Hz</view>
-    <view class="timer">14:35</view>
-    <view class="timer-label">剩余时间</view>
+    <view class="sound-name">{{currentSound.name}}</view>
+    <view class="sound-freq">{{currentSound.frequency}} Hz</view>
+
+    <!-- Timer Display -->
+    <view class="timer-display">
+      <block wx:if="{{remainingTime > 0}}">
+        <view class="timer">{{formatTime(remainingTime)}}</view>
+        <view class="timer-label">剩余时间</view>
+      </block>
+      <block wx:else>
+        <view class="timer">00:00</view>
+        <view class="timer-label">已设置 {{timerMinutes}} 分钟</view>
+      </block>
+    </view>
   </view>
 
   <!-- Controls -->
   <view class="controls-area">
     <!-- Volume -->
     <view class="volume-control">
-      <t-icon name="sound" size="24" color="#9ca3af" />
+      <t-icon name="sound" size="20" color="#9ca3af" />
       <view class="slider-wrapper">
-        <t-slider value="{{45}}" min="{{0}}" max="{{100}}" />
+        <t-slider
+          value="{{volume}}"
+          min="{{0}}"
+          max="{{100}}"
+          bind:change="onVolumeChange"
+          show-value="{{false}}"
+        />
       </view>
-      <text class="volume-text">45%</text>
+      <text class="volume-text">{{volume}}%</text>
     </view>
 
     <!-- Buttons -->
     <view class="buttons-row">
-      <view class="control-btn small">
-        <t-icon name="time" size="32" color="#9ca3af" />
-        <text>定时</text>
+      <view class="control-btn small" bindtap="showTimerPicker">
+        <t-icon name="time" size="28" color="{{timerMinutes > 0 ? '#0052D9' : '#9ca3af'}}" />
+        <text class="{{timerMinutes > 0 ? 'active' : ''}}">定时</text>
       </view>
 
-      <view class="play-btn">
-        <t-icon name="play-arrow" size="40" color="#fff" />
+      <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="onPlayToggle">
+        <t-icon name="{{isPlaying ? 'pause-circle-filled' : 'play-circle-filled'}}" size="48" color="#fff" />
       </view>
 
       <view class="control-btn small">
-        <t-icon name="chart" size="32" color="#9ca3af" />
+        <t-icon name="chart" size="28" color="#9ca3af" />
         <text>记录</text>
       </view>
+    </view>
+
+    <!-- Timer Options Hint -->
+    <view class="timer-hint" wx:if="{{timerMinutes === 0 && !isPlaying}}">
+      <text>点击"定时"设置治疗时长</text>
     </view>
   </view>
 </view>

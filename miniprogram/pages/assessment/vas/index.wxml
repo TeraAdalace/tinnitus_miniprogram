@@ -1,53 +1,86 @@
 <view class="container">
-  <!-- Progress -->
-  <view class="progress-bar">
-    <t-progress percentage="33" theme="plump" />
-  </view>
 
-  <!-- VAS Section -->
-  <view class="section-card">
-    <view class="section-title">耳鸣烦躁程度 (VAS)</view>
-    <view class="section-desc">请评估您过去一周内耳鸣对您的困扰程度 (0-10)</view>
-    
-    <view class="slider-labels">
-      <text>无困扰 (0)</text>
-      <text>极度困扰 (10)</text>
+  <!-- VAS评估卡片 -->
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">耳鸣烦躁程度 (VAS)</text>
     </view>
-    
-    <view class="slider-container">
-      <t-slider value="{{vasValue}}" min="{{0}}" max="{{10}}" label="${value}" bind:change="onVasChange" />
-    </view>
-    
-    <view class="score-display">
-      <text class="score-label">当前评分</text>
-      <text class="score-value">{{vasValue}}</text>
-    </view>
-  </view>
+    <view class="card-body">
+      <text class="card-desc">请评估您过去一周内耳鸣对您的困扰程度 (0-10)</text>
 
-  <!-- Basic Questions -->
-  <view class="section-card">
-    <view class="section-title">基本情况</view>
-    
-    <view class="question-item">
-      <view class="question-text">您的耳鸣持续了多长时间？</view>
-      <t-radio-group value="{{duration}}" bind:change="onDurationChange">
-        <t-radio value="1" label="少于3个月" />
-        <t-radio value="2" label="3-6个月" />
-        <t-radio value="3" label="6个月以上" />
-      </t-radio-group>
-    </view>
+      <!-- VAS滑动选择 -->
+      <view class="vas-section">
+        <view class="vas-labels">
+          <text class="vas-label">无困扰 (0)</text>
+          <text class="vas-label">极度困扰 (10)</text>
+        </view>
 
-    <view class="question-item">
-      <view class="question-text">耳鸣出现的频率？</view>
-      <t-radio-group value="{{frequency}}" bind:change="onFrequencyChange">
-        <t-radio value="1" label="偶尔出现" />
-        <t-radio value="2" label="持续存在" />
-      </t-radio-group>
+        <view class="slider-container">
+          <t-slider
+            min="{{0}}"
+            max="{{10}}"
+            step="{{1}}"
+            value="{{vasValue}}"
+            bind:change="onVasChange"
+            class="vas-slider"
+            theme="primary"
+          />
+          <view class="vas-tooltip">{{vasValue}}</view>
+        </view>
+
+        <view class="vas-display">
+          <text class="vas-display-label">当前评分</text>
+          <text class="vas-display-value">{{vasValue}}</text>
+        </view>
+      </view>
     </view>
   </view>
 
-  <!-- Bottom Button -->
-  <view class="bottom-bar">
-    <t-button theme="primary" block size="large" content="下一步" bindtap="onNext" />
+  <!-- 基本情况 -->
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">基本情况</text>
+    </view>
+    <view class="card-body">
+      <!-- 问题1：持续时间 -->
+      <view class="question-item">
+        <text class="question-title">您的耳鸣持续了多长时间？</text>
+        <t-radio-group value="{{duration}}" bind:change="onDurationChange">
+          <t-cell-group>
+            <t-cell title="少于3个月" hover>
+              <t-radio value="less3" slot="note" />
+            </t-cell>
+            <t-cell title="3-6个月" hover>
+              <t-radio value="3to6" slot="note" />
+            </t-cell>
+            <t-cell title="6个月以上" hover>
+              <t-radio value="more6" slot="note" />
+            </t-cell>
+          </t-cell-group>
+        </t-radio-group>
+      </view>
+
+      <!-- 问题2：出现频率 -->
+      <view class="question-item">
+        <text class="question-title">耳鸣出现的频率？</text>
+        <t-radio-group value="{{frequency}}" bind:change="onFrequencyChange">
+          <t-cell-group>
+            <t-cell title="偶尔出现" hover>
+              <t-radio value="occasional" slot="note" />
+            </t-cell>
+            <t-cell title="持续存在" hover>
+              <t-radio value="continuous" slot="note" />
+            </t-cell>
+          </t-cell-group>
+        </t-radio-group>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-action" style="position: fixed; left: 0rpx; top: 1239rpx">
+    <t-button theme="primary" size="large" class="next-btn" bind:tap="onNext">
+      下一步
+    </t-button>
   </view>
 </view>

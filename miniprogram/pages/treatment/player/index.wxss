@@ -131,3 +131,32 @@
 .play-btn:active {
   transform: scale(0.95);
 }
+
+.play-btn.playing {
+  animation: pulse-btn 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-btn {
+  0%, 100% { transform: scale(1); box-shadow: 0 16rpx 32rpx rgba(0, 82, 217, 0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 20rpx 40rpx rgba(0, 82, 217, 0.4); }
+}
+
+/* Timer Display */
+.timer-display {
+  margin-top: 48rpx;
+}
+
+.timer-hint {
+  text-align: center;
+  margin-top: 32rpx;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.control-btn.small {
+  width: 120rpx;
+}
+
+.control-btn text.active {
+  color: #0052D9;
+}

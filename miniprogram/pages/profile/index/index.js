@@ -19,6 +19,49 @@ Page({
       this.setData({
         userInfo: app.globalData.userInfo
       })
+      
+      // 检查是否有需要返回的页面
+      const redirectPath = app.globalData.loginRedirectPath
+      if (redirectPath) {
+        // 清除返回路径
+        app.globalData.loginRedirectPath = null
+        
+        // 延迟跳转
+        setTimeout(() => {
+          // 判断是否是 tabBar 页面
+          const tabBarPages = [
+            '/pages/health/dashboard/index',
+            '/pages/treatment/list/index',
+            '/pages/education/list/index',
+            '/pages/profile/index/index'
+          ]
+          
+          if (tabBarPages.includes(redirectPath)) {
+            wx.switchTab({
+              url: redirectPath,
+              fail: () => {
+                wx.switchTab({
+                  url: '/pages/health/dashboard/index'
+                })
+              }
+            })
+          } else {
+            wx.navigateTo({
+              url: redirectPath,
+              fail: () => {
+                wx.redirectTo({
+                  url: redirectPath,
+                  fail: () => {
+                    wx.switchTab({
+                      url: '/pages/health/dashboard/index'
+                    })
+                  }
+                })
+              }
+            })
+          }
+        }, 500)
+      }
     }
   },
 
@@ -54,6 +97,59 @@ Page({
           title: '登录成功',
           icon: 'success'
         })
+        
+        // 检查是否有需要返回的页面
+        const redirectPath = app.globalData.loginRedirectPath
+        if (redirectPath) {
+          // 清除返回路径
+          app.globalData.loginRedirectPath = null
+          
+          // 延迟跳转,让登录成功提示显示
+          setTimeout(() => {
+            // 判断是否是 tabBar 页面
+            const tabBarPages = [
+              '/pages/health/dashboard/index',
+              '/pages/treatment/list/index',
+              '/pages/education/list/index',
+              '/pages/profile/index/index'
+            ]
+            
+            if (tabBarPages.includes(redirectPath)) {
+              // 如果是 tabBar 页面,使用 switchTab
+              wx.switchTab({
+                url: redirectPath,
+                fail: () => {
+                  console.error('跳转失败,尝试使用 redirectTo')
+                  wx.redirectTo({
+                    url: redirectPath,
+                    fail: () => {
+                      wx.switchTab({
+                        url: '/pages/health/dashboard/index'
+                      })
+                    }
+                  })
+                }
+              })
+            } else {
+              // 如果不是 tabBar 页面,使用 navigateTo
+              wx.navigateTo({
+                url: redirectPath,
+                fail: () => {
+                  console.error('跳转失败,尝试使用 redirectTo')
+                  wx.redirectTo({
+                    url: redirectPath,
+                    fail: () => {
+                      // 如果都失败,跳转到主页
+                      wx.switchTab({
+                        url: '/pages/health/dashboard/index'
+                      })
+                    }
+                  })
+                }
+              })
+            }
+          }, 800)
+        }
       } else {
         throw new Error(res.result.message)
       }

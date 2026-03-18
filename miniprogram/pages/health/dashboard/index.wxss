@@ -44,6 +44,22 @@
   align-items: flex-end;
 }
 
+.no-data-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 40rpx 0;
+}
+
+.no-data-text {
+  color: #bfdbfe;
+  font-size: 28rpx;
+  margin-top: 24rpx;
+  text-align: center;
+}
+
 .score-main {
   display: flex;
   align-items: baseline;
@@ -82,7 +98,8 @@
 .quick-actions {
   display: grid;
   grid-template-columns:repeat(4, 1fr);
-  gap: 20rpx;
+  gap: 24rpx;
+  width: 700rpx;
   margin-bottom: 32rpx;
 }
 

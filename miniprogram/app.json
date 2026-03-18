@@ -5,8 +5,10 @@
     "pages/treatment/list/index",
     "pages/treatment/detail/index",
     "pages/treatment/player/index",
+    "pages/treatment/mixer/index",
     "pages/assessment/vas/index",
     "pages/assessment/thi/index",
+    "pages/assessment/frequency/index",
     "pages/assessment/report/index",
     "pages/education/list/index",
     "pages/education/detail/index",
@@ -62,7 +64,15 @@
     "t-fab": "tdesign-miniprogram/fab/fab",
     "t-avatar": "tdesign-miniprogram/avatar/avatar",
     "t-input": "tdesign-miniprogram/input/input",
-    "t-badge": "tdesign-miniprogram/badge/badge"
+    "t-badge": "tdesign-miniprogram/badge/badge",
+    "t-collapse": "tdesign-miniprogram/collapse/collapse",
+    "t-collapse-panel": "tdesign-miniprogram/collapse-panel/collapse-panel",
+    "t-checkbox": "tdesign-miniprogram/checkbox/checkbox",
+    "t-checkbox-group": "tdesign-miniprogram/checkbox-group/checkbox-group",
+    "t-dialog": "tdesign-miniprogram/dialog/dialog",
+    "t-toast": "tdesign-miniprogram/toast/toast",
+    "t-stepper": "tdesign-miniprogram/stepper/stepper",
+    "t-action-sheet": "tdesign-miniprogram/action-sheet/action-sheet"
   },
   "sitemapLocation": "sitemap.json"
 }

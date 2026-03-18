@@ -1,0 +1,100 @@
+<view class="container">
+  
+  <!-- 当前频率显示 -->
+  <view class="freq-display" style="width: 700rpx; height: 300rpx; display: block; box-sizing: border-box; left: 0rpx; top: 0rpx">
+    <view class="freq-label">当前频率</view>
+    <view class="freq-value">
+      <text class="freq-num">{{currentFreq}}</text>
+      <text class="freq-unit">Hz</text>
+    </view>
+    <!-- 播放状态指示 -->
+    <view class="playing-indicator" wx:if="{{isPlaying}}">
+      <view class="wave-bar"></view>
+      <view class="wave-bar"></view>
+      <view class="wave-bar"></view>
+      <text class="playing-text">播放中...</text>
+    </view>
+  </view>
+
+  <!-- 频率控制滑块 -->
+  <view class="control-card" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="control-header">
+      <text class="control-label">频率范围</text>
+      <text class="control-range">{{minFreq}} Hz - {{maxFreq}} Hz</text>
+    </view>
+    <view class="slider-wrapper">
+      <t-slider
+        min="{{minFreq}}"
+        max="{{maxFreq}}"
+        step="{{step}}"
+        value="{{currentFreq}}"
+        bind:change="onFreqChange"
+        show-value="{{false}}"
+      />
+    </view>
+    <!-- 频率刻度 -->
+    <view class="freq-marks">
+      <text wx:for="{{freqMarks}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 播放/停止按钮 -->
+  <view class="play-button-wrapper">
+    <view class="play-button {{isPlaying ? 'playing' : ''}}" bindtap="onPlayToggle">
+      <t-icon name="{{isPlaying ? 'pause-circle-filled' : 'play-circle-filled'}}" size="48" color="#FFFFFF" />
+    </view>
+    <text class="play-hint">点击播放/暂停声音</text>
+  </view>
+
+  <!-- 音量控制 -->
+  <view class="control-card" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="control-header">
+      <text class="control-label">音量调节</text>
+      <text class="control-value">{{volume}}%</text>
+    </view>
+    <view class="volume-slider">
+      <t-icon name="sound" size="20" color="#999999" />
+      <view class="slider-flex">
+        <t-slider
+          min="0"
+          max="100"
+          value="{{volume}}"
+          bind:change="onVolumeChange"
+          show-value="{{false}}"
+        />
+      </view>
+    </view>
+  </view>
+
+<!-- 引导说明卡片 -->
+  <view class="info-card" style="width: 700rpx; display: flex; box-sizing: border-box">
+    <view class="info-icon-wrapper">
+      <t-icon name="info-circle" size="20" color="#0052D9" />
+    </view>
+    <view class="info-content">
+      <view class="info-title">检测说明</view>
+      <view class="info-desc">
+        请通过滑动滑块选择最接近您耳鸣声音的频率。播放声音后，请仔细比对，选择与您耳鸣声调最相似的频率。检测结果将作为后续掩蔽治疗的参考依据。
+      </view>
+    </view>
+  </view>
+  <!-- 频率对照表 -->
+  <view class="freq-reference" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="reference-title">常见频率参考</view>
+    <view class="reference-grid">
+      <view class="reference-item" wx:for="{{freqRanges}}" wx:key="label">
+        <text class="reference-label">{{item.label}}</text>
+        <text class="reference-value">{{item.range}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="save-section" style="width: 700rpx; display: block; box-sizing: border-box">
+    <t-button theme="primary" size="large" block bind:tap="onSave">
+      <t-icon name="check-circle" slot="icon" />
+      下一步
+    </t-button>
+  </view>
+
+</view>

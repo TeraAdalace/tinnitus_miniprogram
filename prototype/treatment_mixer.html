@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掩蔽音定制</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --td-brand-color: #0052D9; }
+        .text-brand { color: var(--td-brand-color); }
+        .bg-brand { background-color: var(--td-brand-color); }
+        .border-brand { border-color: var(--td-brand-color); }
+        .range-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            outline: none;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--td-brand-color);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 82, 217, 0.3);
+        }
+        .sound-type-card.active {
+            border-color: var(--td-brand-color);
+            background-color: #eff6ff;
+        }
+        .collapse-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .collapse-content.open {
+            max-height: 500px;
+        }
+        .sound-wave-bar {
+            animation: wave 0.8s ease-in-out infinite;
+        }
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 pb-24 pt-12">
+    <!-- Navbar -->
+    <div class="fixed top-0 left-0 right-0 bg-white h-12 flex items-center justify-center border-b border-gray-200 z-50">
+        <a href="index.html" class="absolute left-4 text-brand">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+        </a>
+        <h1 class="text-lg font-semibold">掩蔽音定制</h1>
+        <button class="absolute right-4 text-sm text-brand font-medium">重置</button>
+    </div>
+
+    <div class="p-4 space-y-4">
+        
+        <!-- 声音类型选择 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-800 mb-4">选择声音类型</h3>
+            <p class="text-sm text-gray-500 mb-4">点击选择需要混合的声音类型,可多选</p>
+            
+            <div class="grid grid-cols-4 gap-3">
+                <!-- 自然音 -->
+                <div class="sound-type-card active border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'nature')">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">自然音</span>
+                </div>
+
+                <!-- 纯音 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'pure')">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-brand mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">纯音</span>
+                </div>
+
+                <!-- 粉红噪音 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'pink')">
+                    <div class="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center text-pink-500 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">粉红噪音</span>
+                </div>
+
+                <!-- 窄带噪音 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'narrow')">
+                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center text-purple-500 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">窄带噪音</span>
+                </div>
+
+                <!-- 三角波 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'triangle')">
+                    <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">三角波</span>
+                </div>
+
+                <!-- 方波 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'square')">
+                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-500 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">方波</span>
+                </div>
+
+                <!-- 白噪音 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'white')">
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">白噪音</span>
+                </div>
+
+                <!-- 调幅音 -->
+                <div class="sound-type-card border-2 border-transparent rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all" onclick="toggleSoundType(this, 'am')">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-500 mb-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-medium text-gray-700">调幅音</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 参数调节区 - 自然音 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="border-b border-gray-100">
+                <button class="w-full px-5 py-4 flex items-center justify-between text-left" onclick="toggleCollapse(this)">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-medium text-gray-800">自然音</span>
+                            <span class="text-xs text-green-600 ml-2">已开启</span>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-400 transform transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+            </div>
+            <div class="collapse-content open">
+                <div class="p-5 space-y-4">
+                    <!-- 音量 -->
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-600">音量</span>
+                            <span class="text-gray-400" id="natureVolumeVal">60%</span>
+                        </div>
+                        <input type="range" class="range-slider" min="0" max="100" value="60" oninput="updateSliderVal(this, 'natureVolumeVal')">
+                    </div>
+                    <!-- 类型选择 -->
+                    <div>
+                        <span class="text-sm text-gray-600 block mb-2">声音类型</span>
+                        <select class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand">
+                            <option>雨声</option>
+                            <option>溪流声</option>
+                            <option>海浪声</option>
+                            <option>鸟鸣声</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 参数调节区 - 纯音 -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="border-b border-gray-100">
+                <button class="w-full px-5 py-4 flex items-center justify-between text-left" onclick="toggleCollapse(this)">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-brand">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-medium text-gray-800">纯音</span>
+                            <span class="text-xs text-brand ml-2">已开启</span>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-400 transform transition-transform rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+            </div>
+            <div class="collapse-content">
+                <div class="p-5 space-y-4">
+                    <!-- 音量 -->
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-600">音量</span>
+                            <span class="text-gray-400" id="pureVolumeVal">50%</span>
+                        </div>
+                        <input type="range" class="range-slider" min="0" max="100" value="50" oninput="updateSliderVal(this, 'pureVolumeVal')">
+                    </div>
+                    <!-- 频率 -->
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-600">频率</span>
+                            <span class="text-gray-400" id="pureFreqVal">1000 Hz</span>
+                        </div>
+                        <input type="range" class="range-slider" min="125" max="8000" value="1000" step="10" oninput="updateSliderVal(this, 'pureFreqVal', ' Hz')">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 播放器控件 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-800 mb-4">播放控制</h3>
+            
+            <!-- 播放/暂停按钮 -->
+            <div class="flex justify-center mb-6">
+                <button id="playBtn" class="w-16 h-16 rounded-full bg-brand text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all" onclick="togglePlay()">
+                    <svg id="playIcon" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg id="pauseIcon" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 动画指示器 -->
+            <div id="waveIndicator" class="hidden flex justify-center items-end space-x-1 h-8 mb-4">
+                <div class="w-1 bg-brand rounded-full sound-wave-bar" style="height: 12px; animation-delay: 0s"></div>
+                <div class="w-1 bg-brand rounded-full sound-wave-bar" style="height: 20px; animation-delay: 0.2s"></div>
+                <div class="w-1 bg-brand rounded-full sound-wave-bar" style="height: 16px; animation-delay: 0.4s"></div>
+                <div class="w-1 bg-brand rounded-full sound-wave-bar" style="height: 24px; animation-delay: 0.1s"></div>
+                <div class="w-1 bg-brand rounded-full sound-wave-bar" style="height: 14px; animation-delay: 0.3s"></div>
+            </div>
+
+            <!-- 总音量 -->
+            <div class="mb-4">
+                <div class="flex justify-between text-sm mb-2">
+                    <span class="text-gray-600">总音量</span>
+                    <span class="text-gray-400" id="totalVolumeVal">70%</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <input type="range" class="range-slider flex-1" min="0" max="100" value="70" oninput="updateSliderVal(this, 'totalVolumeVal')">
+                </div>
+            </div>
+
+            <!-- 定时关闭 -->
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">定时关闭</span>
+                <select class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-brand">
+                    <option>不开启</option>
+                    <option>15 分钟</option>
+                    <option>30 分钟</option>
+                    <option>1 小时</option>
+                    <option>2 小时</option>
+                </select>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部操作按钮 -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 space-y-3 z-50">
+        <button class="w-full border border-brand text-brand font-medium py-3 rounded-xl hover:bg-blue-50 transition-colors flex items-center justify-center space-x-2">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span>试听当前混音</span>
+        </button>
+        <div class="flex space-x-3">
+            <button class="flex-1 border border-gray-200 text-gray-700 font-medium py-3 rounded-xl hover:bg-gray-50 transition-colors">
+                保存为处方
+            </button>
+            <button class="flex-1 bg-brand text-white font-medium py-3 rounded-xl hover:opacity-90 transition-opacity flex items-center justify-center space-x-2">
+                <span>开始治疗</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 切换声音类型选中状态
+        function toggleSoundType(element, type) {
+            element.classList.toggle('active');
+            // 实际项目中这里会更新音频混合
+            console.log('切换声音类型:', type);
+        }
+
+        // 折叠面板切换
+        function toggleCollapse(button) {
+            const content = button.nextElementSibling;
+            const arrow = button.querySelector('svg:last-child');
+            
+            content.classList.toggle('open');
+            arrow.classList.toggle('rotate-180');
+        }
+
+        // 更新滑块值显示
+        function updateSliderVal(slider, displayId, suffix = '%') {
+            document.getElementById(displayId).textContent = slider.value + suffix;
+        }
+
+        // 播放/暂停
+        let isPlaying = false;
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const waveIndicator = document.getElementById('waveIndicator');
+            
+            if (isPlaying) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                waveIndicator.classList.remove('hidden');
+                console.log('开始播放混音');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                waveIndicator.classList.add('hidden');
+                console.log('暂停播放');
+            }
+        }
+    </script>
+</body>
+</html>

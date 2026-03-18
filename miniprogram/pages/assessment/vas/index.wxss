@@ -1,65 +1,122 @@
 .container {
   min-height: 100vh;
-  background-color: #f6f6f6;
+  background: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+
+/* 进度条 */
+.progress-section {
   padding: 32rpx;
-  padding-bottom: 180rpx;
+  background: #ffffff;
 }
 
 .progress-bar {
-  margin-bottom: 48rpx;
+  width: 100%;
+  height: 6rpx;
+  background: #e7e7e7;
+  border-radius: 3rpx;
+  overflow: hidden;
 }
 
-.section-card {
-  background: white;
+.progress-fill {
+  height: 100%;
+  background: #0052d9;
+  border-radius: 3rpx;
+  transition: width 0.3s ease;
+}
+
+/* 卡片样式 */
+.card {
+  background: #ffffff;
   border-radius: 24rpx;
-  padding: 40rpx;
-  margin-bottom: 32rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+  margin: 24rpx 32rpx;
+  overflow: hidden;
+  width: 700rpx;
 }
 
-.section-title {
+.card-header {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.card-title {
   font-size: 36rpx;
-  font-weight: bold;
-  color: #1f2937;
-  margin-bottom: 16rpx;
+  font-weight: 600;
+  color: #333333;
 }
 
-.section-desc {
+.card-body {
+  padding: 32rpx;
+}
+
+.card-desc {
   font-size: 28rpx;
-  color: #6b7280;
+  color: #999999;
+  line-height: 1.6;
   margin-bottom: 48rpx;
+  display: block;
 }
 
-.slider-labels {
+/* VAS滑动区域 */
+.vas-section {
+  margin-top: 32rpx;
+}
+
+.vas-labels {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.vas-label {
   font-size: 24rpx;
-  color: #9ca3af;
-  margin-bottom: 16rpx;
+  color: #999999;
 }
 
 .slider-container {
-  margin-bottom: 48rpx;
-  padding: 0 16rpx;
+  position: relative;
+  margin: 40rpx 0;
 }
 
-.score-display {
+.vas-slider {
+  width: 100%;
+}
+
+.vas-tooltip {
+  position: absolute;
+  top: -60rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0052d9;
+  color: #ffffff;
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  min-width: 48rpx;
+  text-align: center;
+  font-weight: 500;
+}
+
+.vas-display {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-top: 32rpx;
+  border-top: 1rpx solid #f0f0f0;
 }
 
-.score-label {
+.vas-display-label {
   font-size: 28rpx;
-  color: #4b5563;
+  color: #666666;
 }
 
-.score-value {
-  font-size: 48rpx;
-  font-weight: bold;
-  color: #0052D9;
+.vas-display-value {
+  font-size: 56rpx;
+  font-weight: 600;
+  color: #0052d9;
 }
 
+/* 问题区域 */
 .question-item {
   margin-bottom: 48rpx;
 }
@@ -68,20 +125,36 @@
   margin-bottom: 0;
 }
 
-.question-text {
+.question-title {
+  font-size: 32rpx;
   font-weight: 500;
-  color: #1f2937;
+  color: #333333;
+  display: block;
   margin-bottom: 24rpx;
 }
 
-.bottom-bar {
+/* 底部按钮 */
+.bottom-action {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: white;
-  padding: 32rpx;
-  padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.05);
-  z-index: 100;
+  padding: 24rpx 32rpx;
+  background: #ffffff;
+  border-top: 1rpx solid #f0f0f0;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.next-btn {
+  width: 100%;
+  height: 96rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  border-radius: 48rpx;
+}
+
+.question-item .t-cell {
+  display: flex;
+  align-items: center;
+  --td-cell-vertical-padding: 16rpx; /* 可选：调整垂直间距 */
 }

@@ -1,37 +1,165 @@
 <view class="container">
-  <!-- Tabs -->
-  <t-tabs defaultValue="0" bind:change="onTabsChange" theme="line">
+  <!-- 选项卡 -->
+  <t-tabs
+    value="{{currentTab}}"
+    bind:change="onTabsChange"
+    theme="line"
+  >
     <t-tab-panel label="检测记录" value="0" />
-    <t-tab-panel label="治疗记录" value="1" />
+    <t-tab-panel label="检测频率" value="1" />
   </t-tabs>
 
+  <!-- 内容区域 -->
   <view class="content">
+    <!-- 检测记录 -->
     <block wx:if="{{currentTab === '0'}}">
-      <!-- Detection Records -->
-      <view class="record-list">
-        <view class="record-item" wx:for="{{detectionRecords}}" wx:key="id" bindtap="onGoReport" data-id="{{item.id}}">
+      <!-- 未登录状态 -->
+      <view class="login-tip" wx:if="{{!isLogin && !loading}}">
+        <t-icon name="user" size="64" color="#0052D9" />
+        <text class="tip-title">请先登录</text>
+        <text class="tip-desc">登录后可查看您的检测记录</text>
+        <t-button theme="primary" size="large" bind:tap="onGoLogin">去登录</t-button>
+      </view>
+
+      <!-- 加载状态 -->
+      <t-loading
+        wx:elif="{{loading}}"
+        theme="circular"
+        size="40rpx"
+        text="加载中..."
+      />
+
+      <!-- 空状态 -->
+      <t-empty
+        wx:elif="{{detectionRecords.length === 0 && isLogin && !loading}}"
+        description="暂无检测记录"
+        icon="undefined"
+      />
+
+      <!-- 记录列表 -->
+      <view class="record-list" wx:elif="{{detectionRecords.length > 0}}">
+        <view
+          class="record-item"
+          wx:for="{{detectionRecords}}"
+          wx:key="_id"
+          bind:tap="onGoReport"
+          data-record="{{item}}"
+        >
           <view class="record-left">
             <view class="record-main">
-              <text class="score">{{item.score}} 分</text>
-              <t-tag theme="danger" variant="light" size="small">{{item.grade}}</t-tag>
+              <text class="score">{{item.thiScore}} 分</text>
+              <t-tag
+                theme="{{item.grade === 1 ? 'success' : item.grade === 2 ? 'primary' : item.grade === 3 ? 'warning' : 'danger'}}"
+                variant="light"
+                size="small"
+                class="grade-tag"
+              >
+                {{gradeTexts[item.grade]}}
+              </t-tag>
             </view>
             <view class="record-sub">
-              <text class="vas-label">VAS: {{item.vas}}</text>
-              <text class="date">{{item.date}}</text>
+              <view class="info-row">
+                <t-icon name="mobile" size="16" color="#999" />
+                <text class="vas-label">VAS: {{item.vasScore}}</text>
+              </view>
+              <view class="info-row">
+                <t-icon name="time" size="16" color="#999" />
+                <text class="date">{{item.testTime}}</text>
+              </view>
             </view>
           </view>
-          <t-icon name="chevron-right" color="#ccc" />
+          <t-icon name="chevron-right" size="20" color="#ccc" />
         </view>
       </view>
     </block>
 
+    <!-- 检测频率 -->
     <block wx:else>
-      <!-- Treatment Records -->
-      <view class="record-list">
-        <view class="empty-state">
-          <text>暂无治疗记录</text>
+      <!-- 未登录状态 -->
+      <view class="login-tip" wx:if="{{!isLogin && !loading}}">
+        <t-icon name="user" size="64" color="#0052D9" />
+        <text class="tip-title">请先登录</text>
+        <text class="tip-desc">登录后可查看您的耳鸣频率检测记录</text>
+        <t-button theme="primary" size="large" bind:tap="onGoLogin">去登录</t-button>
+      </view>
+
+      <!-- 加载状态 -->
+      <t-loading
+        wx:elif="{{loading}}"
+        theme="circular"
+        size="40rpx"
+        text="加载中..."
+      />
+
+      <!-- 空状态 -->
+      <t-empty
+        wx:elif="{{frequencyRecords.length === 0 && isLogin && !loading}}"
+        description="暂无频率检测记录"
+        icon="undefined"
+      />
+
+      <!-- 频率记录列表 -->
+      <view class="frequency-records-list" wx:elif="{{frequencyRecords.length > 0}}">
+        <view
+          class="frequency-record-item"
+          wx:for="{{frequencyRecords}}"
+          wx:key="_id"
+        >
+          <view class="freq-header">
+            <view class="freq-main">
+              <text class="freq-value">{{item.frequency}}</text>
+              <text class="freq-unit">Hz</text>
+            </view>
+            <view class="freq-tag-wrapper">
+              <t-tag
+                theme="{{getFreqTheme(item.frequency)}}"
+                variant="light"
+                size="small"
+              >
+                {{getFreqLabel(item.frequency)}}
+              </t-tag>
+            </view>
+          </view>
+          <view class="freq-details">
+            <view class="detail-item">
+              <t-icon name="sound" size="16" color="#999" />
+              <text class="detail-label">音量</text>
+              <text class="detail-value">{{item.volume}}%</text>
+            </view>
+            <view class="detail-item">
+              <t-icon name="time" size="16" color="#999" />
+              <text class="detail-label">检测时间</text>
+              <text class="detail-value">{{item.testTime}}</text>
+            </view>
+          </view>
+          <view class="freq-chart">
+            <view class="freq-bar-bg">
+              <view
+                class="freq-bar"
+                style="width: {{getFreqPercentage(item.frequency)}}%; background: {{getFreqColor(item.frequency)}}"
+              ></view>
+            </view>
+            <text class="freq-range-text">{{item.frequency}} Hz</text>
+          </view>
+        </view>
+
+        <!-- 频率统计摘要 -->
+        <view class="freq-stat-summary">
+          <view class="stat-card">
+            <text class="stat-label">最新频率</text>
+            <text class="stat-value">{{latestFreq}} <text class="stat-unit">Hz</text></text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-label">平均频率</text>
+            <text class="stat-value">{{avgFreq}} <text class="stat-unit">Hz</text></text>
+          </view>
+          <view class="stat-card">
+            <text class="stat-label">检测次数</text>
+            <text class="stat-value">{{frequencyRecords.length}} <text class="stat-unit">次</text></text>
+          </view>
         </view>
       </view>
     </block>
   </view>
 </view>
+

@@ -1,62 +1,78 @@
 <view class="container">
-  <!-- Score Card -->
+  <!-- 评分卡片 -->
   <view class="score-card">
-    <view class="score-bg">
+    <view class="score-bg grade-{{gradeLevel}}">
       <view class="score-title">THI 总分</view>
-      <view class="score-value">58</view>
-      <view class="grade-tag">重度耳鸣 (Grade 4)</view>
+      <view class="score-value">{{thiScore}}</view>
+      <view class="grade-tag">{{gradeText}}</view>
     </view>
     <view class="score-details">
       <view class="detail-item">
         <text class="detail-label">VAS 烦躁度</text>
-        <view class="detail-val">7<text class="val-small">/10</text></view>
+        <view class="detail-val">{{vasScore}}<text class="val-small">/10</text></view>
       </view>
       <view class="detail-item border-left">
         <text class="detail-label">检测时间</text>
-        <view class="detail-val text-sm">2023-10-27</view>
+        <view class="detail-val text-sm">{{testTime}}</view>
       </view>
     </view>
   </view>
 
-  <!-- Analysis -->
+  <!-- 结果分析 -->
   <view class="card">
     <view class="card-title">
-      <t-icon name="chart-bubble" size="20" color="#0052D9" style="margin-right: 16rpx;" />
+      <t-icon name="chart-bubble" size="20" color="#0052D9" />
       <text>结果分析</text>
     </view>
-    <view class="card-content">
-      您的耳鸣症状已经对日常生活造成了较明显的影响，主要表现为睡眠干扰和注意力不集中。建议及时进行声治疗干预，并配合心理疏导。
-    </view>
+    <view class="card-content">{{analysis}}</view>
   </view>
 
-  <!-- Recommendations -->
+  <!-- 诊疗建议 -->
   <view class="card">
     <view class="card-title">
-      <t-icon name="assignment" size="20" color="#0052D9" style="margin-right: 16rpx;" />
+      <t-icon name="assignment" size="20" color="#0052D9" />
       <text>诊疗建议</text>
     </view>
     <view class="recommend-list">
-      <view class="recommend-item">
-        <view class="index-badge">1</view>
-        <text>建议使用窄带噪音进行掩蔽治疗，每日2次，每次30分钟。</text>
-      </view>
-      <view class="recommend-item">
-        <view class="index-badge">2</view>
-        <text>保持规律作息，避免过度劳累和噪声环境。</text>
+      <view class="recommend-item" wx:for="{{recommendations}}" wx:key="index">
+        <view class="index-badge">{{index + 1}}</view>
+        <text>{{item}}</text>
       </view>
     </view>
     <view class="action-btn-area">
-      <t-button theme="default" variant="outline" block content="查看推荐治疗方案" bindtap="onViewPlan" />
+      <t-button
+        theme="default"
+        variant="outline"
+        block
+        bind:tap="onViewPlan"
+      >
+        查看推荐治疗方案
+      </t-button>
     </view>
   </view>
 
-  <!-- Bottom Buttons -->
+  <!-- 底部按钮 -->
   <view class="bottom-bar">
     <view class="btn-wrapper">
-      <t-button theme="default" size="large" block>分享报告</t-button>
+      <t-button
+        theme="default"
+        size="large"
+        block
+        bind:tap="onHome"
+      >
+        返回主页
+      </t-button>
     </view>
     <view class="btn-wrapper">
-      <t-button theme="primary" size="large" block>保存至档案</t-button>
+      <t-button
+        theme="primary"
+        size="large"
+        block
+        bind:tap="onSaveRecord"
+        loading="{{saving}}"
+      >
+        保存至档案
+      </t-button>
     </view>
   </view>
 </view>

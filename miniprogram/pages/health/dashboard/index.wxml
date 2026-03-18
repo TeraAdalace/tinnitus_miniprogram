@@ -3,46 +3,84 @@
   <view class="summary-card" style="width: 700rpx; display: block; box-sizing: border-box; left: 0rpx; top: 0rpx">
     <view class="summary-bg-decoration"></view>
     <view class="summary-header">
-      <text class="summary-title">最近一次检测 (10-27)</text>
-      <t-tag theme="warning" variant="light-outline" size="small">重度</t-tag>
+      <text class="summary-title">最近一次检测 {{lastTestTime}}</text>
+      <t-tag
+        wx:if="{{!loading && latestRecord}}"
+        theme="{{latestRecord.grade === 1 ? 'success' : latestRecord.grade === 2 ? 'primary' : latestRecord.grade === 3 ? 'warning' : 'danger'}}"
+        variant="light-outline"
+        size="small"
+      >
+        {{gradeTexts[latestRecord.grade]}}
+      </t-tag>
+      <t-tag
+        wx:if="{{loading}}"
+        theme="default"
+        variant="light"
+        size="small"
+      >
+        加载中
+      </t-tag>
     </view>
-    <view class="summary-content">
+
+    <!-- 未登录状态 -->
+    <view class="summary-content" wx:if="{{!loading && !isLogin}}">
+      <view class="no-data-state" style="height: 150rpx; display: flex; box-sizing: border-box">
+        <t-icon name="user" size="48" color="#E7E7E7" />
+        <text class="no-data-text">登录后查看最近一次检测</text>
+      </view>
+    </view>
+
+    <!-- 无记录状态 -->
+    <view class="summary-content" wx:if="{{!loading && isLogin && !latestRecord}}">
+      <view class="no-data-state" style="height: 150rpx; display: flex; box-sizing: border-box">
+        <t-icon name="error-circle" size="48" color="#E7E7E7" />
+        <text class="no-data-text">请点击开始检测查看分数</text>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="summary-content" wx:if="{{loading}}">
+      <t-loading theme="circular" size="40rpx" text="加载中..." />
+    </view>
+
+    <!-- 有数据状态 -->
+    <view class="summary-content" wx:if="{{latestRecord}}">
       <view class="score-main">
-        <text class="score-value">58</text>
+        <text class="score-value">{{latestRecord.thiScore}}</text>
         <text class="score-label">分 (THI)</text>
       </view>
       <view class="score-sub">
         <text class="sub-label">VAS</text>
-        <text class="sub-value">7</text>
+        <text class="sub-value">{{latestRecord.vasScore}}</text>
       </view>
     </view>
   </view>
 
   <!-- Quick Actions -->
   <view class="quick-actions">
-    <view class="action-card" bindtap="onGoHistory">
+    <view class="action-card" bind:tap="onGoVas">
       <view class="icon-circle icon-blue">
         <t-icon name="assignment" size="24" color="#0052D9" />
       </view>
       <text class="action-text">开始检测</text>
     </view>
-    <view class="action-card" bindtap="onGoHistory">
+    <view class="action-card" bind:tap="onGoHistory">
       <view class="icon-circle icon-blue">
-        <t-icon name="assignment" size="24" color="#0052D9" />
+        <t-icon name="document-update" size="24" color="#0052D9" />
       </view>
       <text class="action-text">检测记录</text>
     </view>
-    <view class="action-card" bindtap="onGoTreatment">
+    <view class="action-card" bind:tap="onGoFrequency">
+      <view class="icon-circle icon-green">
+        <t-icon name="earphone" size="24" color="#00A870" />
+      </view>
+      <text class="action-text">耳鸣治疗</text>
+    </view>
+    <view class="action-card" bind:tap="onGoTreatment">
       <view class="icon-circle icon-green">
         <t-icon name="history" size="24" color="#00A870" />
       </view>
       <text class="action-text">治疗记录</text>
-    </view>
-    <view class="action-card" bindtap="onGoTreatment">
-      <view class="icon-circle icon-green">
-        <t-icon name="history" size="24" color="#00A870" />
-      </view>
-      <text class="action-text">复诊预约</text>
     </view>
   </view>
 

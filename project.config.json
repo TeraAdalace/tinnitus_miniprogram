@@ -4,8 +4,7 @@
   "cloudfunctionRoot": "cloudfunctions/",
   "compileType": "miniprogram",
   "setting": {
-    "useCompilerPlugins": [
-    ],
+    "useCompilerPlugins": [],
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],

@@ -1,0 +1,245 @@
+<view class="container">
+  <!-- 声音类型选择 -->
+  <view class="sound-type-section" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="section-title">选择声音类型</view>
+    <view class="section-desc">点击选择需要混合的声音类型，可多选</view>
+    <view class="sound-type-grid">
+      <view
+        class="sound-type-item {{item.selected ? 'active' : ''}}"
+        wx:for="{{soundTypes}}"
+        wx:key="id"
+        style="--type-color: {{item.color}}"
+        bindtap="onToggleSoundType"
+        data-index="{{index}}"
+      >
+        <view class="type-icon-wrapper" style="background: {{item.selected ? item.color : item.color + '20'}}; color: {{item.selected ? '#fff' : item.color}}">
+          <t-icon name="{{item.icon}}" size="20" color="{{item.selected ? '#fff' : item.color}}" />
+        </view>
+        <text class="type-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 参数调节区 -->
+  <view class="params-section">
+    <block wx:for="{{soundTypes}}" wx:key="id">
+      <view class="param-panel {{item.selected ? 'selected' : ''}}" wx:if="{{item.selected}}">
+        <view class="panel-header" bindtap="onToggleCollapse" data-id="{{item.id}}" style="width: 700rpx; display: flex; box-sizing: border-box">
+          <view class="header-left">
+            <view class="type-badge" style="background: {{item.color}}; color: #fff">
+              <t-icon name="{{item.icon}}" size="14" color="#fff" />
+            </view>
+            <view class="header-info">
+              <text class="type-title">{{item.name}}</text>
+              <text class="type-status">已开启</text>
+            </view>
+          </view>
+          <view class="header-right">
+            <t-icon name="{{activePanel === item.id ? 'chevron-up' : 'chevron-down'}}" size="20" color="#999999" />
+          </view>
+        </view>
+        <view class="panel-content {{activePanel === item.id ? 'open' : ''}}">
+          <!-- 音量 -->
+          <view class="param-item">
+            <view class="param-header">
+              <text class="param-label">音量</text>
+              <text class="param-value">{{item.volume}}%</text>
+            </view>
+            <t-slider
+              min="0"
+              max="100"
+              value="{{item.volume}}"
+              bind:change="onVolumeChange"
+              data-id="{{item.id}}"
+              show-value="{{false}}"
+            />
+          </view>
+
+          <!-- 自然音 - 子类型选择 -->
+          <block wx:if="{{item.id === 'nature'}}">
+            <view class="param-item">
+              <text class="param-label">声音类型</text>
+              <picker mode="selector" range="{{natureSubTypes}}" range-key="name" bindchange="onNatureSubTypeChange" data-id="{{item.id}}">
+                <view class="picker-value">
+                  <text>{{natureSubTypes[item.subType === 'rain' ? 0 : item.subType === 'stream' ? 1 : item.subType === 'sea' ? 2 : 3].name || '雨声'}}</text>
+                  <t-icon name="chevron-down" size="16" color="#999999" />
+                </view>
+              </picker>
+            </view>
+          </block>
+
+          <!-- 纯音/三角波/方波 - 频率 -->
+          <block wx:if="{{item.id === 'pure' || item.id === 'triangle' || item.id === 'square'}}">
+            <view class="param-item">
+              <view class="param-header">
+                <text class="param-label">频率</text>
+                <text class="param-value">{{item.frequency || 1000}} Hz</text>
+              </view>
+              <t-slider
+                min="125"
+                max="8000"
+                step="10"
+                value="{{item.frequency || 1000}}"
+                bind:change="onFrequencyChange"
+                data-id="{{item.id}}"
+                show-value="{{false}}"
+              />
+            </view>
+          </block>
+
+          <!-- 窄带噪音 - 频率和带宽 -->
+          <block wx:if="{{item.id === 'narrow'}}">
+            <view class="param-item">
+              <view class="param-header">
+                <text class="param-label">中心频率</text>
+                <text class="param-value">{{item.frequency || 4000}} Hz</text>
+              </view>
+              <t-slider
+                min="125"
+                max="8000"
+                step="10"
+                value="{{item.frequency || 4000}}"
+                bind:change="onFrequencyChange"
+                data-id="{{item.id}}"
+                show-value="{{false}}"
+              />
+            </view>
+            <view class="param-item">
+              <view class="param-header">
+                <text class="param-label">带宽</text>
+                <text class="param-value">{{item.bandwidth || 100}} Hz</text>
+              </view>
+              <t-slider
+                min="10"
+                max="500"
+                step="10"
+                value="{{item.bandwidth || 100}}"
+                bind:change="onBandwidthChange"
+                data-id="{{item.id}}"
+                show-value="{{false}}"
+              />
+            </view>
+          </block>
+
+          <!-- 调幅音 - 载波频率和调制频率 -->
+          <block wx:if="{{item.id === 'am'}}">
+            <view class="param-item">
+              <view class="param-header">
+                <text class="param-label">载波频率</text>
+                <text class="param-value">{{item.carrierFreq || 1000}} Hz</text>
+              </view>
+              <t-slider
+                min="125"
+                max="8000"
+                step="10"
+                value="{{item.carrierFreq || 1000}}"
+                bind:change="onFrequencyChange"
+                data-id="{{item.id}}"
+                show-value="{{false}}"
+              />
+            </view>
+            <view class="param-item">
+              <view class="param-header">
+                <text class="param-label">调制频率</text>
+                <text class="param-value">{{item.modFreq || 10}} Hz</text>
+              </view>
+              <t-slider
+                min="1"
+                max="50"
+                step="1"
+                value="{{item.modFreq || 10}}"
+                bind:change="onModFreqChange"
+                data-id="{{item.id}}"
+                show-value="{{false}}"
+              />
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 播放器控件 -->
+  <view class="player-section" style="width: 700rpx; display: block; box-sizing: border-box">
+    <view class="section-title">播放控制</view>
+    <view class="player-card">
+      <!-- 播放/暂停按钮 -->
+      <view class="play-button-wrapper">
+        <view class="play-button {{isPlaying ? 'playing' : ''}}" bindtap="onPlayToggle">
+          <t-icon name="{{isPlaying ? 'pause-circle-filled' : 'play-circle-filled'}}" size="40" color="#FFFFFF" />
+        </view>
+      </view>
+
+      <!-- 动画指示器 -->
+      <view class="wave-indicator" wx:if="{{isPlaying}}">
+        <view class="wave-bar"></view>
+        <view class="wave-bar"></view>
+        <view class="wave-bar"></view>
+        <view class="wave-bar"></view>
+        <view class="wave-bar"></view>
+      </view>
+
+      <!-- 总音量 -->
+      <view class="volume-control">
+        <view class="param-header">
+          <text class="param-label">总音量</text>
+          <text class="param-value">{{totalVolume}}%</text>
+        </view>
+        <view class="volume-slider">
+          <t-icon name="sound" size="18" color="#999999" />
+          <t-slider
+            min="0"
+            max="100"
+            value="{{totalVolume}}"
+            bind:change="onTotalVolumeChange"
+            show-value="{{false}}"
+          />
+        </view>
+      </view>
+
+      <!-- 定时关闭 -->
+      <view class="timer-control">
+        <text class="param-label">定时关闭</text>
+        <picker mode="selector" range="{{timerOptions}}" range-key="label" bindchange="onTimerChange">
+          <view class="picker-value">
+            <text>{{timerOptions[selectedTimer === 0 ? 0 : selectedTimer === 15 ? 1 : selectedTimer === 30 ? 2 : selectedTimer === 60 ? 3 : 4].label}}</text>
+            <t-icon name="chevron-down" size="16" color="#999999" />
+          </view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <view class="action-row">
+      <t-button theme="outline" size="large" block bind:tap="onPreview">
+        <t-icon name="sound" slot="icon" size="18" />
+        试听当前混音
+      </t-button>
+    </view>
+    <view class="action-row-two">
+      <t-button theme="default" size="large" block bind:tap="onSavePrescription">
+        保存为处方
+      </t-button>
+      <t-button theme="primary" size="large" block bind:tap="onStartTreatment">
+        开始治疗
+        <t-icon name="arrow-right" slot="icon" size="16" />
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 保存处方弹窗 -->
+  <t-dialog
+    visible="{{showSaveDialog}}"
+    title="保存为处方"
+    confirm-btn="保存"
+    cancel-btn="取消"
+    bind:confirm="onConfirmSave"
+    bind:cancel="onCancelSave"
+  >
+    <view class="save-dialog-content">
+      <input class="name-input" placeholder="请输入处方名称" value="{{prescriptionName}}" bindinput="onInputName" />
+    </view>
+  </t-dialog>
+</view>
