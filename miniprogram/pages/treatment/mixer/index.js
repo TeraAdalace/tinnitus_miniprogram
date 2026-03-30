@@ -33,8 +33,8 @@ Page({
     totalVolume: 70,
     isPlaying: false,
     activePanel: null, // 当前展开的面板
-    showSaveDialog: false,
-    prescriptionName: ''
+    showNameDialog: false,
+    soundName: ''
   },
 
   onLoad() {

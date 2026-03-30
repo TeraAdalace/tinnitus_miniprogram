@@ -212,34 +212,28 @@
 
   <!-- 底部操作按钮 -->
   <view class="bottom-actions">
-    <view class="action-row">
-      <t-button theme="outline" size="large" block bind:tap="onPreview">
-        <t-icon name="sound" slot="icon" size="18" />
-        试听当前混音
-      </t-button>
-    </view>
-    <view class="action-row-two">
-      <t-button theme="default" size="large" block bind:tap="onSavePrescription">
-        保存为处方
-      </t-button>
-      <t-button theme="primary" size="large" block bind:tap="onStartTreatment">
-        开始治疗
-        <t-icon name="arrow-right" slot="icon" size="16" />
-      </t-button>
-    </view>
+    <t-button theme="primary" size="large" block bind:tap="onNextStep">
+      下一步
+    </t-button>
   </view>
 
-  <!-- 保存处方弹窗 -->
+  <!-- 命名对话框 -->
   <t-dialog
-    visible="{{showSaveDialog}}"
-    title="保存为处方"
-    confirm-btn="保存"
+    visible="{{showNameDialog}}"
+    title="请为定制音声命名"
+    confirm-btn="确定"
     cancel-btn="取消"
-    bind:confirm="onConfirmSave"
-    bind:cancel="onCancelSave"
+    bind:confirm="onConfirmName"
+    bind:cancel="onCancelName"
   >
-    <view class="save-dialog-content">
-      <input class="name-input" placeholder="请输入处方名称" value="{{prescriptionName}}" bindinput="onInputName" />
+    <view class="name-dialog-content">
+      <t-input
+        placeholder="请输入音声名称"
+        value="{{soundName}}"
+        bind:change="onSoundNameInput"
+        maxlength="20"
+        clearable
+      />
     </view>
   </t-dialog>
 </view>
