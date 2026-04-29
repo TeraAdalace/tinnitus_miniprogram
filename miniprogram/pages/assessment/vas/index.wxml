@@ -78,7 +78,7 @@
   </view>
 
   <!-- 底部按钮 -->
-  <view class="bottom-action" style="position: fixed; left: 0rpx; top: 1239rpx">
+  <view class="bottom-action" style="position: fixed; left: 2rpx; top: 1239rpx">
     <t-button theme="primary" size="large" class="next-btn" bind:tap="onNext">
       下一步
     </t-button>

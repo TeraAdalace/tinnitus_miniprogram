@@ -1,0 +1,7 @@
+<view class="about-page">
+  <view class="about-card">
+    <view class="app-name">{{appName}}</view>
+    <view class="app-version">版本号 {{version}}</view>
+    <view class="desc">更新日志：完善个人信息部分填写功能，修改查看与修改头像的操作逻辑</view>
+  </view>
+</view>

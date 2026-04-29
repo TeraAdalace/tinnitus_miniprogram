@@ -548,8 +548,106 @@ Page({
     wx.showToast({ title: '试听中...', icon: 'none' });
   },
 
+  buildDefaultSoundName() {
+    const selectedSounds = this.data.soundTypes.filter(item => item.selected);
+    if (selectedSounds.length === 0) {
+      return '';
+    }
+
+    if (selectedSounds.length === 1) {
+      return selectedSounds[0].name;
+    }
+
+    return `混合音（${selectedSounds.length}种）`;
+  },
+
+  onNextStep() {
+    const selectedSounds = this.data.soundTypes.filter(item => item.selected);
+    if (selectedSounds.length === 0) {
+      wx.showToast({ title: '请先选择声音类型', icon: 'none' });
+      return;
+    }
+
+    const currentName = (this.data.soundName || '').trim();
+    this.setData({
+      showNameDialog: true,
+      soundName: currentName || this.buildDefaultSoundName()
+    });
+  },
+
+  onSoundNameInput(e) {
+    const value = (e.detail && typeof e.detail.value !== 'undefined') ? e.detail.value : '';
+    this.setData({ soundName: value });
+  },
+
+  onConfirmName() {
+    const name = (this.data.soundName || '').trim();
+    if (!name) {
+      wx.showToast({ title: '请输入音声名称', icon: 'none' });
+      return;
+    }
+
+    const selectedSounds = this.data.soundTypes.filter(item => item.selected);
+    if (selectedSounds.length === 0) {
+      wx.showToast({ title: '请先选择声音类型', icon: 'none' });
+      return;
+    }
+
+    const userInfo = app.globalData.userInfo || {};
+    const openid = userInfo.openid || userInfo._openid;
+    if (!openid) {
+      wx.showToast({ title: '请先登录后再保存', icon: 'none' });
+      return;
+    }
+
+    const config = this.getMixConfig();
+    app.globalData.treatmentConfig = config;
+    app.globalData.soundName = name;
+
+    wx.showLoading({ title: '保存中...' });
+
+    wx.cloud.callFunction({
+      name: 'saveSoundConfig',
+      data: {
+        name,
+        config,
+        createTime: Date.now()
+      },
+      success: (res) => {
+        wx.hideLoading();
+        if (res.result && res.result.success) {
+          this.setData({
+            showNameDialog: false,
+            soundName: name
+          });
+          wx.showToast({ title: '保存成功', icon: 'success' });
+          setTimeout(() => {
+            wx.navigateTo({
+              url: '/pages/treatment/player/index'
+            });
+          }, 300);
+        } else {
+          wx.showToast({
+            title: (res.result && res.result.message) || '保存失败',
+            icon: 'none'
+          });
+        }
+      },
+      fail: (err) => {
+        wx.hideLoading();
+        console.error('保存定制音声失败:', err);
+        wx.showToast({ title: '保存失败', icon: 'none' });
+      }
+    });
+  },
+
+  onCancelName() {
+    this.setData({ showNameDialog: false });
+  },
+
   // 保存为处方
   onSavePrescription() {
+
     const selectedSounds = this.data.soundTypes.filter(s => s.selected);
     if (selectedSounds.length === 0) {
       wx.showToast({ title: '请先选择声音类型', icon: 'none' });

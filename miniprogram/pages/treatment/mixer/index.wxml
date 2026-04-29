@@ -226,11 +226,12 @@
     bind:confirm="onConfirmName"
     bind:cancel="onCancelName"
   >
-    <view class="name-dialog-content">
+    <view slot="content" class="name-dialog-content">
       <t-input
         placeholder="请输入音声名称"
         value="{{soundName}}"
         bind:change="onSoundNameInput"
+        bind:input="onSoundNameInput"
         maxlength="20"
         clearable
       />

@@ -1,0 +1,12 @@
+{
+  "name": "bindPhoneNumber",
+  "version": "1.0.0",
+  "description": "绑定用户手机号",
+  "main": "index.js",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

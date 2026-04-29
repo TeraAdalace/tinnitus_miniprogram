@@ -13,7 +13,8 @@
     "pages/education/list/index",
     "pages/education/detail/index",
     "pages/profile/index/index",
-    "pages/profile/edit/index"
+    "pages/profile/edit/index",
+    "pages/profile/about/index"
   ],
   "window": {
     "backgroundTextStyle": "light",

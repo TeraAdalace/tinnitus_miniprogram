@@ -37,26 +37,7 @@
             bind:tap="onPreviewAvatar"
             bind:error="onAvatarError"
           />
-          <view class="avatar-actions">
-            <t-button
-              size="extra-small"
-              variant="outline"
-              theme="primary"
-              class="avatar-btn"
-              bind:tap="onPreviewAvatar"
-            >
-              查看
-            </t-button>
-            <t-button
-              size="extra-small"
-              variant="outline"
-              theme="primary"
-              class="avatar-btn"
-              bind:tap="onChangeAvatar"
-            >
-              修改
-            </t-button>
-          </view>
+          
         </view>
         <view class="info-section">
           <view class="nickname-row">
@@ -71,6 +52,7 @@
               size="extra-small" 
               variant="text" 
               class="bind-btn"
+              bind:tap="onGoBindPhone"
             >
               去绑定
             </t-button>
@@ -84,16 +66,15 @@
       <view class="section-title">我的服务</view>
       <t-cell-group class="menu-group">
         <t-cell title="个人资料" hover arrow leftIcon="user" bind:click="onEditProfile" note="管理您的个人信息" />
-        <t-cell title="我的处方" hover arrow leftIcon="assignment" note="查看历史处方记录" />
-        <t-cell title="我的收藏" hover arrow leftIcon="star" note="收藏的药方和内容" />
+        <t-cell title="检测记录" hover arrow leftIcon="document-update" note="查看历史检测记录" />
+        <t-cell title="我的音声" hover arrow leftIcon="earphone" note="查看定制遮蔽音声" />
       </t-cell-group>
     </view>
 
     <view class="menu-section">
-      <view class="section-title">更多设置</view>
+      <view class="section-title" bind:tap="onGoAbout">更多信息</view>
       <t-cell-group class="menu-group">
-        <t-cell title="设置" hover arrow leftIcon="setting" note="应用设置和偏好" />
-        <t-cell title="关于我们" hover arrow leftIcon="info-circle" note="版本信息和使用帮助" />
+        <t-cell title="关于我们" hover arrow leftIcon="info-circle" note="版本信息和使用帮助" bind:click="onGoAbout" />
       </t-cell-group>
     </view>
   </view>

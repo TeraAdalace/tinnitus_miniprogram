@@ -88,38 +88,22 @@
   <view class="section-card" style="width: 700rpx; display: block; box-sizing: border-box">
     <view class="section-header">
       <text class="section-title">本周治疗依从性</text>
-      <text class="compliance-value">80%</text>
+      <text class="compliance-value">{{weeklyComplianceText}}</text>
     </view>
-    <t-progress percentage="80" theme="plump" />
-    <view class="compliance-desc">目标: 14小时 / 已完成: 11.2小时</view>
+    <t-progress percentage="{{weeklyCompliancePercent}}" theme="plump" />
+    <view class="compliance-desc">目标: {{weeklyGoalHoursText}}小时 / 已完成: {{weeklyPlayedHoursText}}小时</view>
   </view>
 
-  <!-- Trend Chart (Simulated) -->
+  <!-- Trend Chart -->
   <view class="section-card" style="width: 700rpx; display: block; box-sizing: border-box">
     <view class="section-header">
       <text class="section-title">THI 趋势</text>
     </view>
-    <view class="chart-container">
-      <view class="chart-item">
-        <view class="bar bar-1"></view>
-        <text class="chart-label">10/1</text>
-      </view>
-      <view class="chart-item">
-        <view class="bar bar-2"></view>
-        <text class="chart-label">10/8</text>
-      </view>
-      <view class="chart-item">
-        <view class="bar bar-3"></view>
-        <text class="chart-label">10/15</text>
-      </view>
-      <view class="chart-item">
-        <view class="bar bar-4"></view>
-        <text class="chart-label">10/22</text>
-      </view>
-      <view class="chart-item">
-        <view class="bar bar-5 active"></view>
-        <text class="chart-label active">10/27</text>
+    <view class="trend-chart-wrap">
+      <canvas canvas-id="thiTrendCanvas" class="trend-canvas"></canvas>
+      <view class="trend-label-row">
+        <text class="trend-label-item chart-label {{item.active ? 'active' : ''}}" wx:for="{{thiTrendItems}}" wx:key="index">{{item.label}}</text>
       </view>
     </view>
   </view>
-</view>
+</view>                    

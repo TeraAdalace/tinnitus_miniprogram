@@ -43,6 +43,51 @@
   background-color: #fff;
 }
 
+.nickname-input-wrap {
+  min-height: 48rpx;
+  display: flex;
+  align-items: center;
+}
+
+.nickname-native-input {
+  width: 280rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  font-size: 28rpx;
+  color: #333;
+  text-align: right;
+}
+
+.nickname-placeholder {
+  color: #bfbfbf;
+}
+
+.birthday-picker-text {
+  min-height: 48rpx;
+  line-height: 48rpx;
+  font-size: 28rpx;
+  color: #333;
+  text-align: right;
+}
+
+.phone-input-wrap {
+  min-height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.phone-native-input {
+  width: 280rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  font-size: 28rpx;
+  color: #333;
+  text-align: right;
+}
+
+
+
 .footer {
   position: fixed;
   bottom: 0;

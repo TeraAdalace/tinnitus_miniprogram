@@ -171,6 +171,18 @@ Page({
     });
   },
 
+  onGoBindPhone() {
+    wx.navigateTo({
+      url: '/pages/profile/edit/index?focus=phone'
+    })
+  },
+
+  onGoAbout() {
+    wx.navigateTo({
+      url: '/pages/profile/about/index'
+    })
+  },
+
   // 头像加载失败处理
   onAvatarError() {
     console.log('头像加载失败，使用默认头像')
@@ -193,81 +205,7 @@ Page({
       urls: [this.data.userInfo.avatar],
       current: this.data.userInfo.avatar
     })
-  },
-
-  // 修改头像
-  onChangeAvatar() {
-    const that = this
-
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      success(res) {
-        const tempFilePath = res.tempFiles[0].tempFilePath
-
-        wx.showLoading({ title: '上传中...' })
-
-        // 上传图片到云存储
-        const cloudPath = `avatar/${Date.now()}_${Math.random().toString(36).substr(2)}.jpg`
-
-        wx.cloud.uploadFile({
-          cloudPath: cloudPath,
-          filePath: tempFilePath,
-          success: uploadRes => {
-            const fileID = uploadRes.fileID
-
-            // 更新用户信息到数据库
-            wx.cloud.callFunction({
-              name: 'updateUserProfile',
-              data: {
-                avatar: fileID
-              }
-            }).then(updateRes => {
-              if (updateRes.result.code === 0) {
-                // 更新本地数据和全局数据
-                const updatedUserInfo = {
-                  ...that.data.userInfo,
-                  avatar: fileID
-                }
-                app.globalData.userInfo = updatedUserInfo
-                that.setData({
-                  userInfo: updatedUserInfo
-                })
-                wx.showToast({
-                  title: '头像修改成功',
-                  icon: 'success'
-                })
-              } else {
-                throw new Error(updateRes.result.message)
-              }
-            }).catch(err => {
-              console.error('[云函数] [updateUserProfile] 调用失败', err)
-              wx.showToast({
-                title: '头像保存失败',
-                icon: 'none'
-              })
-            })
-          },
-          fail(err) {
-            console.error('[云存储] 上传失败', err)
-            wx.showToast({
-              title: '头像上传失败',
-              icon: 'none'
-            })
-          },
-          complete() {
-            wx.hideLoading()
-          }
-        })
-      },
-      fail(err) {
-        console.error('[选择图片] 失败', err)
-        wx.showToast({
-          title: '选择图片失败',
-          icon: 'none'
-        })
-      }
-    })
   }
+
+  
 });

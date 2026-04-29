@@ -2,7 +2,7 @@
   <!-- Avatar Edit -->
   <view class="avatar-edit-section">
     <view class="avatar-wrapper">
-      <t-avatar image="{{userInfo.avatar}}" size="large" shape="circle" />
+      <t-avatar image="{{userInfo.avatar}}" size="large" shape="circle" bind:tap="onChangeAvatar"/>
       <view class="camera-icon">
         <t-icon name="camera" size="16" color="#fff" />
       </view>
@@ -14,11 +14,42 @@
   <view class="form-section">
     <t-cell-group>
       <t-cell title="昵称">
-        <t-input slot="note" value="{{userInfo.nickname}}" borderless align="right" placeholder="请输入昵称" bindchange="onNicknameInput" />
+        <view slot="note" class="nickname-input-wrap">
+          <input
+            class="nickname-native-input"
+            type="text"
+            value="{{userInfo.nickname}}"
+            placeholder="请输入昵称"
+            placeholder-class="nickname-placeholder"
+            bindinput="onNicknameInput"
+          />
+        </view>
       </t-cell>
       <t-cell title="性别" arrow note="{{userInfo.gender}}" bind:click="onSelectGender" />
-      <t-cell title="出生日期" arrow note="{{userInfo.birthday}}" bind:click="onSelectBirthday" />
-      <t-cell title="手机号码" arrow note="{{userInfo.phone || '未绑定'}}" bind:click="onEditPhone" />
+      <t-cell title="出生日期">
+        <picker
+          slot="note"
+          mode="date"
+          value="{{userInfo.birthday || today}}"
+          start="1900-01-01"
+          end="{{today}}"
+          bindchange="onBirthdayChange"
+        >
+          <view class="birthday-picker-text">{{userInfo.birthday || '请选择'}}</view>
+        </picker>
+      </t-cell>
+      <t-cell title="手机号码">
+        <view slot="note" class="phone-input-wrap">
+          <input
+            class="phone-native-input"
+            type="number"
+            maxlength="11"
+            value="{{userInfo.phone}}"
+            placeholder="请输入手机号"
+            bindinput="onPhoneInput"
+          />
+        </view>
+      </t-cell>
     </t-cell-group>
   </view>
 
