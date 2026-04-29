@@ -39,7 +39,7 @@
 }
 
 .info-desc {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #666666;
   line-height: 1.6;
 }
@@ -68,7 +68,7 @@
 }
 
 .freq-label {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: rgba(255, 255, 255, 0.8);
   margin-bottom: 16rpx;
 }
@@ -127,7 +127,7 @@
 }
 
 .playing-text {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: rgba(255, 255, 255, 0.8);
   margin-left: 16rpx;
 }
@@ -154,12 +154,12 @@
 }
 
 .control-range {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #999999;
 }
 
 .control-value {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #666666;
 }
 
@@ -170,7 +170,7 @@
 .freq-marks {
   display: flex;
   justify-content: space-between;
-  font-size: 20rpx;
+  font-size: 26rpx;
   color: #999999;
   padding: 0 8rpx;
 }
@@ -211,7 +211,7 @@
 }
 
 .play-hint {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #999999;
 }
 
@@ -255,14 +255,14 @@
 
 .reference-label {
   display: block;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #999999;
   margin-bottom: 8rpx;
 }
 
 .reference-value {
   display: block;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 500;
   color: #333333;
 }
@@ -286,7 +286,7 @@
 }
 
 .saved-tip text {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #52C41A;
   margin-top: 12rpx;
 }

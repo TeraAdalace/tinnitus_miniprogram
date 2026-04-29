@@ -4,10 +4,10 @@ const app = getApp();
 Page({
   data: {
     currentFreq: 1000,
-    minFreq: 125,
+    minFreq: 80,
     maxFreq: 8000,
     step: 10,
-    volume: 70,
+    volume: 10,
     isPlaying: false,
     selectedFreq: null,
     isSaved: false,
@@ -18,16 +18,29 @@ Page({
       { label: '高频', range: '2000-8000 Hz' }
     ],
     // 频率刻度
-    freqMarks: [125, 500, 1000, 2000, 4000, 8000]
+    freqMarks: [80, 500, 1000, 2000, 4000, 8000]
   },
 
   onLoad() {
-    // 页面加载
+    this._audioContext = null;
+    this._gainNode = null;
+    this._oscillator = null;
+    this._audioInitErrorShown = false;
+    this._isStarting = false;
+  },
+
+  onHide() {
+    this.stopPlay();
+  },
+
+  onUnload() {
+    this.stopPlay();
+    this.destroyAudioEngine();
   },
 
   // 频率滑块变化
   onFreqChange(e) {
-    const freq = parseInt(e.detail.value);
+    const freq = parseInt(e.detail.value, 10);
     this.setData({ currentFreq: freq });
 
     // 如果正在播放，切换频率
@@ -38,7 +51,7 @@ Page({
 
   // 音量滑块变化
   onVolumeChange(e) {
-    const volume = parseInt(e.detail.value);
+    const volume = parseInt(e.detail.value, 10);
     this.setData({ volume });
 
     // 实时调节音量
@@ -49,40 +62,214 @@ Page({
 
   // 播放/暂停
   onPlayToggle() {
-    const isPlaying = !this.data.isPlaying;
-    this.setData({ isPlaying });
-
-    if (isPlaying) {
-      this.startPlay();
-    } else {
+    if (this.data.isPlaying) {
       this.stopPlay();
+      return;
+    }
+    this.startPlay();
+  },
+
+  // 初始化音频引擎
+  initAudioEngine() {
+    if (this._audioContext && this._gainNode) {
+      return true;
+    }
+
+    try {
+      if (typeof wx.createWebAudioContext === 'function') {
+        this._audioContext = wx.createWebAudioContext();
+      } else if (typeof WebAudioContext !== 'undefined') {
+        this._audioContext = new WebAudioContext();
+      } else if (typeof AudioContext !== 'undefined') {
+        this._audioContext = new AudioContext();
+      }
+
+      if (!this._audioContext) {
+        throw new Error('当前基础库不支持 Web Audio');
+      }
+
+      this._gainNode = this._audioContext.createGain();
+      this._gainNode.gain.value = this.volumeToGain(this.data.volume);
+      this._gainNode.connect(this._audioContext.destination);
+
+      return true;
+    } catch (error) {
+      console.error('初始化音频引擎失败:', error);
+      if (!this._audioInitErrorShown) {
+        this._audioInitErrorShown = true;
+        wx.showToast({ title: '当前设备不支持该音频能力', icon: 'none' });
+      }
+      return false;
     }
   },
 
   // 开始播放
-  startPlay() {
+  async startPlay() {
+    if (this._isStarting) {
+      return;
+    }
+
+    this._isStarting = true;
     wx.showLoading({ title: '播放中...', mask: true });
-    console.log('播放频率:', this.data.currentFreq, 'Hz, 音量:', this.data.volume);
-    // 实际项目中这里会调用音频播放API
-    wx.hideLoading();
+
+    try {
+      if (!this.initAudioEngine()) {
+        this.setData({ isPlaying: false });
+        return;
+      }
+
+      await this.resumeAudioContext();
+
+      this.destroyOscillator();
+
+      this._oscillator = this._audioContext.createOscillator();
+      this._oscillator.type = 'sine';
+
+      const now = this._audioContext.currentTime || 0;
+      this._oscillator.frequency.setValueAtTime(this.data.currentFreq, now);
+      this._gainNode.gain.setValueAtTime(this.volumeToGain(this.data.volume), now);
+
+      this._oscillator.connect(this._gainNode);
+      this._oscillator.start();
+      this.setData({ isPlaying: true });
+
+      console.log('播放频率:', this.data.currentFreq, 'Hz, 音量:', this.data.volume);
+    } catch (error) {
+      console.error('播放失败:', error);
+      this.setData({ isPlaying: false });
+      wx.showToast({ title: '播放失败，请重试', icon: 'none' });
+      this.destroyOscillator();
+    } finally {
+      this._isStarting = false;
+      wx.hideLoading();
+    }
+  },
+
+  // 恢复音频上下文（避免 Promise 卡死）
+  async resumeAudioContext() {
+    if (!this._audioContext || typeof this._audioContext.resume !== 'function') {
+      return;
+    }
+
+    const resumeResult = this._audioContext.resume();
+    if (!resumeResult || typeof resumeResult.then !== 'function') {
+      return;
+    }
+
+    const timeoutPromise = new Promise((resolve) => {
+      setTimeout(resolve, 800);
+    });
+
+    await Promise.race([
+      resumeResult.catch(() => null),
+      timeoutPromise
+    ]);
   },
 
   // 停止播放
   stopPlay() {
-    console.log('停止播放');
-    // 实际项目中这里会停止音频
+    if (!this._audioContext || !this._gainNode) {
+      this.setData({ isPlaying: false });
+      return;
+    }
+
+    try {
+      const now = this._audioContext.currentTime || 0;
+      const currentGain = this._gainNode.gain.value;
+      this._gainNode.gain.setValueAtTime(currentGain, now);
+      this._gainNode.gain.linearRampToValueAtTime(0, now + 0.03);
+
+      if (this._oscillator) {
+        this._oscillator.stop(now + 0.03);
+      }
+    } catch (error) {
+      console.error('停止播放失败:', error);
+    } finally {
+      this.destroyOscillator();
+      this.setData({ isPlaying: false });
+      this._isStarting = false;
+      wx.hideLoading();
+      console.log('停止播放');
+    }
   },
 
   // 更新频率
   updateFrequency(freq) {
+    if (!this._oscillator || !this._audioContext) {
+      return;
+    }
+
+    const now = this._audioContext.currentTime || 0;
+    if (typeof this._oscillator.frequency.setTargetAtTime === 'function') {
+      this._oscillator.frequency.setTargetAtTime(freq, now, 0.01);
+    } else {
+      this._oscillator.frequency.setValueAtTime(freq, now);
+    }
+
     console.log('切换频率到:', freq, 'Hz');
-    // 实际项目中这里会切换音频频率
   },
 
   // 更新音量
   updateVolume(volume) {
+    if (!this._gainNode || !this._audioContext) {
+      return;
+    }
+
+    const gain = this.volumeToGain(volume);
+    const now = this._audioContext.currentTime || 0;
+
+    if (typeof this._gainNode.gain.setTargetAtTime === 'function') {
+      this._gainNode.gain.setTargetAtTime(gain, now, 0.01);
+    } else {
+      this._gainNode.gain.setValueAtTime(gain, now);
+    }
+
     console.log('调整音量到:', volume, '%');
-    // 实际项目中这里会调整音量
+  },
+
+  // 销毁振荡器
+  destroyOscillator() {
+    if (!this._oscillator) {
+      return;
+    }
+
+    try {
+      this._oscillator.disconnect();
+    } catch (error) {
+      console.warn('振荡器断开失败:', error);
+    }
+
+    this._oscillator = null;
+  },
+
+  // 销毁音频引擎
+  destroyAudioEngine() {
+    this.destroyOscillator();
+
+    if (this._gainNode) {
+      try {
+        this._gainNode.disconnect();
+      } catch (error) {
+        console.warn('音量节点断开失败:', error);
+      }
+      this._gainNode = null;
+    }
+
+    if (this._audioContext && typeof this._audioContext.close === 'function') {
+      try {
+        this._audioContext.close();
+      } catch (error) {
+        console.warn('音频上下文关闭失败:', error);
+      }
+    }
+
+    this._audioContext = null;
+  },
+
+  // 线性音量转增益（降低高音量突兀感）
+  volumeToGain(volume) {
+    const normalized = Math.min(Math.max(volume / 100, 0), 1);
+    return normalized * normalized;
   },
 
   // 保存结果
@@ -149,6 +336,7 @@ Page({
 
   // 重新测试
   onRetest() {
+    this.stopPlay();
     this.setData({
       currentFreq: 1000,
       selectedFreq: null,

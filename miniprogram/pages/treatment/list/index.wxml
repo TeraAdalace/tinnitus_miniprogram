@@ -1,68 +1,89 @@
 <view class="container">
-  <t-tabs defaultValue="0" bind:change="onTabsChange" theme="line">
-    <t-tab-panel label="进行中 (2)" value="0" />
-    <t-tab-panel label="已结束" value="1" />
-  </t-tabs>
+  <!-- Not Logged In State -->
+  <view class="not-logged-in-container" wx:if="{{!isLoggedIn && !loading}}">
+    <t-icon name="user" size="120rpx" color="#E5E7EB" />
+    <text class="not-logged-in-text">登录后查看定制音声</text>
+    <t-button theme="primary" size="large" bindtap="goToProfile">
+      去登录
+    </t-button>
+  </view>
 
-  <view class="content">
-    <block wx:if="{{currentTab === '0'}}">
-      <!-- Prescription 1 -->
-      <view class="prescription-card" bindtap="onGoDetail">
-        <view class="status-badge success">生效中</view>
+  <!-- Loading State -->
+  <view class="loading-container" wx:if="{{loading && isLoggedIn}}">
+    <t-loading theme="circular" size="40rpx" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- Empty State -->
+  <view class="empty-container" wx:if="{{isLoggedIn && !loading && soundConfigs.length === 0}}">
+    <t-icon name="sound" size="120rpx" color="#E5E7EB" />
+    <text class="empty-text">暂无定制音声</text>
+    <text class="empty-hint">前往混音器创建您的专属音声</text>
+    <t-button theme="primary" size="large" bindtap="goToMixer">
+      去创建
+    </t-button>
+  </view>
+
+  <!-- Sound Config Cards -->
+  <view class="content" wx:if="{{isLoggedIn && !loading && soundConfigs.length > 0}}">
+    <block wx:for="{{soundConfigs}}" wx:key="_id">
+      <view class="sound-card">
+        <!-- Card Header -->
         <view class="card-header">
           <view class="card-info">
-            <view class="card-title">窄带噪音掩蔽方案 A</view>
-            <view class="card-date">开具时间: 2023-10-25</view>
+            <view class="card-title">{{item.name}}</view>
+            <view class="card-date">创建时间: {{item.formattedDate}}</view>
           </view>
-          <view class="card-icon icon-blue">
-            <t-icon name="sound" size="24" color="#0052D9" />
-          </view>
-        </view>
-        <view class="card-params">
-          <view class="param-item">
-            <text class="param-label">频率</text>
-            <text class="param-value">4000Hz</text>
-          </view>
-          <view class="param-item">
-            <text class="param-label">类型</text>
-            <text class="param-value">窄带噪音</text>
-          </view>
-          <view class="param-item">
-            <text class="param-label">时长</text>
-            <text class="param-value">30分钟</text>
+          <view class="card-icon" style="background: {{getSoundTypeColor(item.config.sounds[0].id) + '15'}}; color: {{getSoundTypeColor(item.config.sounds[0].id)}}">
+            <t-icon name="{{getSoundTypeIcon(item.config.sounds[0].id)}}" size="48rpx" />
           </view>
         </view>
-        <t-button theme="primary" block icon="play-circle" content="开始治疗" bindtap="onStartTreatment" />
-      </view>
 
-      <!-- Prescription 2 -->
-      <view class="prescription-card" bindtap="onGoDetail">
-        <view class="status-badge warning">即将到期</view>
-        <view class="card-header">
-          <view class="card-info">
-            <view class="card-title">全频白噪音放松</view>
-            <view class="card-date">开具时间: 2023-10-20</view>
-          </view>
-          <view class="card-icon icon-purple">
-            <t-icon name="sound" size="24" color="#7C3AED" />
-          </view>
-        </view>
+        <!-- Card Params -->
         <view class="card-params">
           <view class="param-item">
-            <text class="param-label">频率</text>
-            <text class="param-value">全频</text>
+            <text class="param-label">声音数</text>
+            <text class="param-value">{{item.config.sounds.length}}种</text>
           </view>
           <view class="param-item">
-            <text class="param-label">类型</text>
-            <text class="param-value">白噪音</text>
+            <text class="param-label">总音量</text>
+            <text class="param-value">{{item.config.totalVolume || 70}}%</text>
           </view>
           <view class="param-item">
-            <text class="param-label">时长</text>
-            <text class="param-value">15分钟</text>
+            <text class="param-label">定时</text>
+            <text class="param-value">{{item.config.timer || 0 === 0 ? '不开启' : item.config.timer + '分钟'}}</text>
           </view>
         </view>
-        <t-button theme="default" variant="outline" block content="查看详情" />
+
+        <!-- Sounds Tags -->
+        <view class="sounds-tags" wx:if="{{item.config.sounds.length > 0}}">
+          <block wx:for="{{item.config.sounds}}" wx:key="id" wx:for-item="sound" wx:for-index="soundIndex">
+            <view class="sound-tag" style="background: {{getSoundTypeColor(sound.id) + '10'}}; color: {{getSoundTypeColor(sound.id)}}">
+              <t-icon name="{{getSoundTypeIcon(sound.id)}}" size="24rpx" />
+              <text>{{sound.name || getSoundTypeName(sound.id)}}</text>
+            </view>
+          </block>
+        </view>
+
+        <!-- Card Actions -->
+        <view class="card-actions">
+          <view class="delete-btn" catchtap="onDeleteSound" data-index="{{index}}">
+            <t-icon name="delete" size="32rpx" color="#9CA3AF" />
+            <text>删除</text>
+          </view>
+          <view class="play-btn" bindtap="onPlaySound" data-index="{{index}}">
+            <t-icon name="play-circle-filled" size="32rpx" color="#fff" />
+            <text>开始播放</text>
+          </view>
+        </view>
       </view>
     </block>
+  </view>
+
+  <!-- FAB Button -->
+  <view class="fab-container" wx:if="{{isLoggedIn}}" bindtap="goToMixer">
+    <view class="fab-btn">
+      <t-icon name="add" size="48rpx" color="#fff" />
+    </view>
   </view>
 </view>

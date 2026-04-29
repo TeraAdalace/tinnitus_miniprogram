@@ -1,0 +1,12 @@
+{
+  "name": "updateTreatmentDuration",
+  "version": "1.0.0",
+  "description": "记录和查询用户累计治疗播放时长",
+  "main": "index.js",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

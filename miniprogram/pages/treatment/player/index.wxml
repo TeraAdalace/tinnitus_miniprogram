@@ -13,14 +13,9 @@
 
     <!-- Timer Display -->
     <view class="timer-display">
-      <block wx:if="{{remainingTime > 0}}">
-        <view class="timer">{{formatTime(remainingTime)}}</view>
-        <view class="timer-label">剩余时间</view>
-      </block>
-      <block wx:else>
-        <view class="timer">00:00</view>
-        <view class="timer-label">已设置 {{timerMinutes}} 分钟</view>
-      </block>
+      <view class="timer">{{sessionTimeText}}</view>
+      <view class="timer-label">本次播放时间</view>
+      <view class="timer-label" wx:if="{{timerMinutes > 0}}">剩余 {{remainingTimeText}}</view>
     </view>
   </view>
 
@@ -52,7 +47,7 @@
         <t-icon name="{{isPlaying ? 'pause-circle-filled' : 'play-circle-filled'}}" size="48" color="#fff" />
       </view>
 
-      <view class="control-btn small">
+      <view class="control-btn small" bindtap="onShowRecord">
         <t-icon name="chart" size="28" color="#9ca3af" />
         <text>记录</text>
       </view>

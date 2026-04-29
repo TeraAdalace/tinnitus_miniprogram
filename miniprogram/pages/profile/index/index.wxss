@@ -88,7 +88,7 @@
 }
 
 .avatar-btn {
-  font-size: 22rpx;
+  font-size: 26rpx;
   padding: 8rpx 16rpx;
   min-width: 60rpx;
 }
@@ -145,7 +145,7 @@
 }
 
 .bind-btn {
-  font-size: 24rpx;
+  font-size: 28rpx;
   padding: 0;
   margin-left: 8rpx;
 }

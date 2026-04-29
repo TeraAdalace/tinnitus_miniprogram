@@ -1,0 +1,12 @@
+{
+  "name": "getSoundConfigs",
+  "version": "1.0.0",
+  "description": "获取用户的音声配置列表",
+  "main": "index.js",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

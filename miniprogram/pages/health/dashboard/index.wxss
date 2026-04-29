@@ -85,7 +85,7 @@
 .sub-label {
   display: block;
   color: #bfdbfe;
-  font-size: 24rpx;
+  font-size: 28rpx;
   margin-bottom: 4rpx;
 }
 
@@ -167,7 +167,7 @@
 }
 
 .compliance-desc {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #9ca3af;
   text-align: right;
   margin-top: 16rpx;
@@ -203,7 +203,7 @@
 .bar-5 { height: 58%; background-color: #0052D9; }
 
 .chart-label {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #9ca3af;
   margin-top: 16rpx;
 }

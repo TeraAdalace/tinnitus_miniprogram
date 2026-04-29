@@ -30,7 +30,7 @@ Page({
       { label: '2 小时', value: 120 }
     ],
     selectedTimer: 0,
-    totalVolume: 70,
+    totalVolume: 10,
     isPlaying: false,
     activePanel: null, // 当前展开的面板
     showNameDialog: false,
@@ -38,7 +38,21 @@ Page({
   },
 
   onLoad() {
-    // 页面加载
+    this._audioContext = null;
+    this._masterGain = null;
+    this._soundNodes = {};
+    this._stopTimer = null;
+    this._isStarting = false;
+    this._audioInitErrorShown = false;
+  },
+
+  onHide() {
+    this.stopMix();
+  },
+
+  onUnload() {
+    this.stopMix();
+    this.destroyAudioEngine();
   },
 
   // 切换声音类型选中状态
@@ -47,7 +61,6 @@ Page({
     const soundTypes = this.data.soundTypes;
     soundTypes[index].selected = !soundTypes[index].selected;
 
-    // 选中时展开对应面板
     if (soundTypes[index].selected) {
       this.setData({
         soundTypes,
@@ -58,6 +71,10 @@ Page({
         soundTypes,
         activePanel: null
       });
+    }
+
+    if (this.data.isPlaying) {
+      this.rebuildMix();
     }
 
     console.log('切换声音类型:', soundTypes[index].name, '选中:', soundTypes[index].selected);
@@ -76,7 +93,7 @@ Page({
   // 更新单个声音音量
   onVolumeChange(e) {
     const id = e.currentTarget.dataset.id;
-    const volume = parseInt(e.detail.value);
+    const volume = parseInt(e.detail.value, 10);
     const soundTypes = this.data.soundTypes.map(item => {
       if (item.id === id) {
         return { ...item, volume };
@@ -84,25 +101,30 @@ Page({
       return item;
     });
     this.setData({ soundTypes });
+    this.applyRealtimeParams(id);
   },
 
   // 更新频率
   onFrequencyChange(e) {
     const id = e.currentTarget.dataset.id;
-    const frequency = parseInt(e.detail.value);
+    const frequency = parseInt(e.detail.value, 10);
     const soundTypes = this.data.soundTypes.map(item => {
       if (item.id === id) {
+        if (id === 'am') {
+          return { ...item, carrierFreq: frequency };
+        }
         return { ...item, frequency };
       }
       return item;
     });
     this.setData({ soundTypes });
+    this.applyRealtimeParams(id);
   },
 
   // 更新带宽
   onBandwidthChange(e) {
     const id = e.currentTarget.dataset.id;
-    const bandwidth = parseInt(e.detail.value);
+    const bandwidth = parseInt(e.detail.value, 10);
     const soundTypes = this.data.soundTypes.map(item => {
       if (item.id === id) {
         return { ...item, bandwidth };
@@ -110,12 +132,13 @@ Page({
       return item;
     });
     this.setData({ soundTypes });
+    this.applyRealtimeParams(id);
   },
 
   // 更新调制频率
   onModFreqChange(e) {
     const id = e.currentTarget.dataset.id;
-    const modFreq = parseInt(e.detail.value);
+    const modFreq = parseInt(e.detail.value, 10);
     const soundTypes = this.data.soundTypes.map(item => {
       if (item.id === id) {
         return { ...item, modFreq };
@@ -123,12 +146,16 @@ Page({
       return item;
     });
     this.setData({ soundTypes });
+    this.applyRealtimeParams(id);
   },
 
   // 更新自然音子类型
   onNatureSubTypeChange(e) {
     const id = e.currentTarget.dataset.id;
-    const subType = e.detail.value;
+    const selectedIndex = parseInt(e.detail.value, 10);
+    const selectedItem = this.data.natureSubTypes[selectedIndex] || this.data.natureSubTypes[0];
+    const subType = selectedItem.id;
+
     const soundTypes = this.data.soundTypes.map(item => {
       if (item.id === id) {
         return { ...item, subType };
@@ -136,38 +163,367 @@ Page({
       return item;
     });
     this.setData({ soundTypes });
+
+    if (this.data.isPlaying && id === 'nature') {
+      this.rebuildSingleSound('nature');
+    }
   },
 
   // 更新总音量
   onTotalVolumeChange(e) {
-    const volume = parseInt(e.detail.value);
+    const volume = parseInt(e.detail.value, 10);
     this.setData({ totalVolume: volume });
+
+    if (this.data.isPlaying && this._masterGain && this._audioContext) {
+      const now = this._audioContext.currentTime || 0;
+      this._masterGain.gain.setTargetAtTime(this.volumeToGain(volume), now, 0.01);
+    }
   },
 
   // 选择定时关闭
   onTimerChange(e) {
-    const index = parseInt(e.detail.value);
-    this.setData({ selectedTimer: this.data.timerOptions[index].value });
+    const index = parseInt(e.detail.value, 10);
+    const selectedTimer = this.data.timerOptions[index].value;
+    this.setData({ selectedTimer });
+    if (this.data.isPlaying) {
+      this.applyStopTimer(selectedTimer);
+    }
   },
 
   // 播放/暂停
   onPlayToggle() {
-    const isPlaying = !this.data.isPlaying;
-    this.setData({ isPlaying });
-
-    // 检查是否有选中的声音
-    const selectedSounds = this.data.soundTypes.filter(s => s.selected);
-    if (selectedSounds.length === 0 && isPlaying) {
-      wx.showToast({ title: '请先选择声音类型', icon: 'none' });
-      this.setData({ isPlaying: false });
+    if (this.data.isPlaying) {
+      this.stopMix();
       return;
     }
 
-    if (isPlaying) {
-      console.log('开始播放混音', this.getMixConfig());
-    } else {
-      console.log('暂停播放');
+    const selectedSounds = this.data.soundTypes.filter(s => s.selected);
+    if (selectedSounds.length === 0) {
+      wx.showToast({ title: '请先选择声音类型', icon: 'none' });
+      return;
     }
+
+    this.startMix();
+  },
+
+  // 初始化音频引擎
+  initAudioEngine() {
+    if (this._audioContext && this._masterGain) {
+      return true;
+    }
+
+    try {
+      if (typeof wx.createWebAudioContext === 'function') {
+        this._audioContext = wx.createWebAudioContext();
+      } else if (typeof WebAudioContext !== 'undefined') {
+        this._audioContext = new WebAudioContext();
+      } else if (typeof AudioContext !== 'undefined') {
+        this._audioContext = new AudioContext();
+      }
+
+      if (!this._audioContext) {
+        throw new Error('当前基础库不支持 Web Audio');
+      }
+
+      this._masterGain = this._audioContext.createGain();
+      this._masterGain.gain.value = this.volumeToGain(this.data.totalVolume);
+      this._masterGain.connect(this._audioContext.destination);
+      return true;
+    } catch (error) {
+      console.error('初始化混音引擎失败:', error);
+      if (!this._audioInitErrorShown) {
+        this._audioInitErrorShown = true;
+        wx.showToast({ title: '当前设备不支持该音频能力', icon: 'none' });
+      }
+      return false;
+    }
+  },
+
+  async resumeAudioContext() {
+    if (!this._audioContext || typeof this._audioContext.resume !== 'function') {
+      return;
+    }
+
+    const resumeResult = this._audioContext.resume();
+    if (!resumeResult || typeof resumeResult.then !== 'function') {
+      return;
+    }
+
+    await Promise.race([
+      resumeResult.catch(() => null),
+      new Promise(resolve => setTimeout(resolve, 800))
+    ]);
+  },
+
+  // 开始混音播放
+  async startMix() {
+    if (this._isStarting) {
+      return;
+    }
+
+    this._isStarting = true;
+
+    try {
+      if (!this.initAudioEngine()) {
+        this.setData({ isPlaying: false });
+        return;
+      }
+
+      await this.resumeAudioContext();
+      this.rebuildMixNodes();
+      this.setData({ isPlaying: true });
+      this.applyStopTimer(this.data.selectedTimer);
+      console.log('开始播放混音', this.getMixConfig());
+    } catch (error) {
+      console.error('开始混音失败:', error);
+      this.stopMix();
+      wx.showToast({ title: '播放失败，请重试', icon: 'none' });
+    } finally {
+      this._isStarting = false;
+    }
+  },
+
+  // 停止混音播放
+  stopMix() {
+    this.clearStopTimer();
+    this.stopAllSoundNodes();
+    this.setData({ isPlaying: false });
+  },
+
+  // 重新构建整套混音节点
+  rebuildMix() {
+    if (!this.data.isPlaying || !this._audioContext) {
+      return;
+    }
+    this.rebuildMixNodes();
+  },
+
+  rebuildMixNodes() {
+    this.stopAllSoundNodes();
+    const selectedSounds = this.data.soundTypes.filter(s => s.selected);
+
+    selectedSounds.forEach(sound => {
+      this._soundNodes[sound.id] = this.createSoundNode(sound);
+    });
+  },
+
+  rebuildSingleSound(id) {
+    if (!this.data.isPlaying || !this._audioContext) {
+      return;
+    }
+
+    this.stopSoundNode(id);
+    const sound = this.data.soundTypes.find(item => item.id === id && item.selected);
+    if (!sound) {
+      return;
+    }
+    this._soundNodes[id] = this.createSoundNode(sound);
+  },
+
+  // 创建单个声音节点
+  createSoundNode(sound) {
+    const gain = this._audioContext.createGain();
+    gain.gain.value = this.volumeToGain(sound.volume || 0);
+    gain.connect(this._masterGain);
+
+    const nodes = { gain, oscillators: [], extraNodes: [] };
+    const now = this._audioContext.currentTime || 0;
+
+    const createOsc = (type, freq, targetGain = gain) => {
+      const osc = this._audioContext.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.connect(targetGain);
+      osc.start();
+      nodes.oscillators.push(osc);
+      return osc;
+    };
+
+    switch (sound.id) {
+      case 'pure':
+        createOsc('sine', sound.frequency || 1000);
+        break;
+      case 'triangle':
+        createOsc('triangle', sound.frequency || 500);
+        break;
+      case 'square':
+        createOsc('square', sound.frequency || 500);
+        break;
+      case 'am': {
+        const ampGain = this._audioContext.createGain();
+        ampGain.gain.value = 0.5;
+        ampGain.connect(gain);
+
+        const modGain = this._audioContext.createGain();
+        modGain.gain.value = 0.5;
+        modGain.connect(ampGain.gain);
+
+        createOsc('sine', sound.carrierFreq || 1000, ampGain);
+        createOsc('sine', sound.modFreq || 10, modGain);
+
+        nodes.extraNodes.push(ampGain, modGain);
+        break;
+      }
+      case 'narrow': {
+        const center = sound.frequency || 4000;
+        const bandwidth = Math.max(20, sound.bandwidth || 100);
+        const offsets = [-0.4, -0.2, 0, 0.2, 0.4];
+        offsets.forEach(offset => {
+          const freq = Math.max(80, center + bandwidth * offset);
+          createOsc('sine', freq);
+        });
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.35;
+        break;
+      }
+      case 'white': {
+        const freqs = [180, 420, 860, 1400, 2600, 4200];
+        freqs.forEach(freq => createOsc('triangle', freq));
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.22;
+        break;
+      }
+      case 'pink': {
+        const freqs = [120, 260, 520, 900, 1600, 2800];
+        freqs.forEach(freq => createOsc('sine', freq));
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.28;
+        break;
+      }
+      case 'nature': {
+        const map = {
+          rain: [330, 480, 760, 1200],
+          stream: [180, 260, 420, 680],
+          sea: [90, 140, 220, 360],
+          bird: [1200, 1800, 2600, 3400]
+        };
+        const freqs = map[sound.subType || 'rain'] || map.rain;
+        freqs.forEach(freq => createOsc('sine', freq));
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.2;
+        break;
+      }
+      default:
+        createOsc('sine', sound.frequency || 1000);
+    }
+
+    return nodes;
+  },
+
+  applyRealtimeParams(id) {
+    if (!this.data.isPlaying) {
+      return;
+    }
+
+    if (id === 'nature' || id === 'narrow' || id === 'white' || id === 'pink') {
+      this.rebuildSingleSound(id);
+      return;
+    }
+
+    const sound = this.data.soundTypes.find(item => item.id === id);
+    const node = this._soundNodes[id];
+    if (!sound || !node || !this._audioContext) {
+      return;
+    }
+
+    const now = this._audioContext.currentTime || 0;
+    node.gain.gain.setTargetAtTime(this.volumeToGain(sound.volume || 0), now, 0.01);
+
+    if (id === 'am') {
+      const carrier = node.oscillators[0];
+      const mod = node.oscillators[1];
+      if (carrier) {
+        carrier.frequency.setTargetAtTime(sound.carrierFreq || 1000, now, 0.01);
+      }
+      if (mod) {
+        mod.frequency.setTargetAtTime(sound.modFreq || 10, now, 0.01);
+      }
+      return;
+    }
+
+    const freq = sound.frequency || 1000;
+    node.oscillators.forEach(osc => {
+      osc.frequency.setTargetAtTime(freq, now, 0.01);
+    });
+  },
+
+  stopSoundNode(id) {
+    const node = this._soundNodes[id];
+    if (!node) {
+      return;
+    }
+
+    node.oscillators.forEach(osc => {
+      try {
+        osc.stop();
+        osc.disconnect();
+      } catch (error) {
+        console.warn('停止振荡器失败:', error);
+      }
+    });
+
+    node.extraNodes.forEach(extra => {
+      try {
+        extra.disconnect();
+      } catch (error) {
+        console.warn('断开附加节点失败:', error);
+      }
+    });
+
+    try {
+      node.gain.disconnect();
+    } catch (error) {
+      console.warn('断开增益节点失败:', error);
+    }
+
+    delete this._soundNodes[id];
+  },
+
+  stopAllSoundNodes() {
+    Object.keys(this._soundNodes).forEach(id => this.stopSoundNode(id));
+  },
+
+  applyStopTimer(minutes) {
+    this.clearStopTimer();
+    if (!minutes) {
+      return;
+    }
+
+    this._stopTimer = setTimeout(() => {
+      this.stopMix();
+      wx.showToast({ title: '定时结束，已停止播放', icon: 'none' });
+    }, minutes * 60 * 1000);
+  },
+
+  clearStopTimer() {
+    if (this._stopTimer) {
+      clearTimeout(this._stopTimer);
+      this._stopTimer = null;
+    }
+  },
+
+  destroyAudioEngine() {
+    this.stopAllSoundNodes();
+
+    if (this._masterGain) {
+      try {
+        this._masterGain.disconnect();
+      } catch (error) {
+        console.warn('断开主增益失败:', error);
+      }
+      this._masterGain = null;
+    }
+
+    if (this._audioContext && typeof this._audioContext.close === 'function') {
+      try {
+        this._audioContext.close();
+      } catch (error) {
+        console.warn('关闭音频上下文失败:', error);
+      }
+    }
+
+    this._audioContext = null;
+  },
+
+  volumeToGain(volume) {
+    const normalized = Math.min(Math.max(volume / 100, 0), 1);
+    return normalized * normalized;
   },
 
   // 获取混音配置

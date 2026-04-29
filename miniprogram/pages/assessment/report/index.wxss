@@ -73,7 +73,7 @@
 }
 
 .detail-label {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #999;
   margin-bottom: 12rpx;
   display: block;
@@ -86,7 +86,7 @@
 }
 
 .val-small {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #999;
   font-weight: 400;
 }
@@ -147,7 +147,7 @@
   border-radius: 50%;
   text-align: center;
   line-height: 40rpx;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 600;
   flex-shrink: 0;
   margin-right: 20rpx;

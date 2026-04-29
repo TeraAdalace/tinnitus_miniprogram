@@ -14,136 +14,443 @@ Page({
       { label: '1 小时', value: 60 },
       { label: '2 小时', value: 120 }
     ],
-    // 当前播放的声音信息
     currentSound: {
-      name: '窄带噪音',
-      frequency: 4000,
-      type: 'narrow'
+      name: '混合治疗音',
+      frequency: 1000,
+      type: 'mix'
     },
-    // 治疗配置
     treatmentConfig: null,
-    // 播放时长
     playDuration: 0,
-    timerInterval: null,
-    // 标记是否要返回
-    shouldNavigateBack: false
+    sessionTimeText: '00:00:00',
+    remainingTimeText: '00:00',
+    totalPlayDuration: 0,
+    isLoggedIn: false
   },
 
-  onLoad(options) {
-    // 获取从混音器传来的配置
-    const config = app.globalData.treatmentConfig;
-    if (config && config.sounds && config.sounds.length > 0) {
-      const firstSound = config.sounds[0];
-      this.setData({
-        treatmentConfig: config,
-        currentSound: {
-          name: firstSound.name,
-          frequency: firstSound.frequency || firstSound.carrierFreq || 1000,
-          type: firstSound.id
-        },
-        volume: config.totalVolume || 70
-      });
-    }
+  onLoad() {
+    this._audioContext = null;
+    this._masterGain = null;
+    this._soundNodes = {};
+    this._isStarting = false;
+    this._audioInitErrorShown = false;
+    this._timerInterval = null;
+    this._playStartAt = 0;
+    this._playBaseDuration = 0;
+
+    this.initFromGlobalConfig();
+    this.checkLoginAndLoadTreatmentTime();
   },
 
-  onShow() {
-    // 页面显示时恢复状态
-    if (this.data.isPlaying && !this.data.timerInterval) {
-      this.startTimer();
-    }
-  },
-
-  onUnload() {
-    // 页面卸载时清理定时器
-    this.clearTimer();
-  },
-
-  // 播放/暂停
-  onPlayToggle() {
-    const isPlaying = !this.data.isPlaying;
-    this.setData({ isPlaying });
-
-    if (isPlaying) {
-      this.startPlay();
-    } else {
+  onHide() {
+    if (this.data.isPlaying) {
       this.stopPlay();
     }
   },
 
-  // 开始播放
-  startPlay() {
-    console.log('开始播放治疗音频');
-    wx.showLoading({ title: '加载中...', mask: true });
+  onUnload() {
+    if (this.data.isPlaying) {
+      this.stopPlay();
+    }
+    this.clearTimer();
+    this.destroyAudioEngine();
+  },
 
-    // 设置倒计时
-    if (this.data.timerMinutes > 0) {
-      this.setData({
-        remainingTime: this.data.timerMinutes * 60
-      });
-      this.startTimer();
+  initFromGlobalConfig() {
+    const config = app.globalData.treatmentConfig;
+    if (!config || !Array.isArray(config.sounds) || config.sounds.length === 0) {
+      wx.showToast({ title: '未找到可播放配置', icon: 'none' });
+      return;
     }
 
-    // 模拟加载完成
-    setTimeout(() => {
-      wx.hideLoading();
-    }, 500);
+    const firstSound = config.sounds[0];
+    const displayName = app.globalData.soundName || (config.sounds.length > 1 ? `混合音 (${config.sounds.length}种)` : firstSound.name);
+
+    this.setData({
+      treatmentConfig: config,
+      volume: config.totalVolume || 70,
+      timerMinutes: config.timer || 0,
+      currentSound: {
+        name: displayName,
+        frequency: firstSound.frequency || firstSound.carrierFreq || 1000,
+        type: firstSound.id
+      }
+    });
+  },
+
+  // 播放/暂停
+  onPlayToggle() {
+    if (this.data.isPlaying) {
+      this.stopPlay();
+      return;
+    }
+    this.startPlay();
+  },
+
+  // 开始播放
+  async startPlay() {
+    if (this._isStarting) {
+      return;
+    }
+
+    const config = this.data.treatmentConfig;
+    if (!config || !Array.isArray(config.sounds) || config.sounds.length === 0) {
+      wx.showToast({ title: '请先选择定制音声', icon: 'none' });
+      return;
+    }
+
+    this._isStarting = true;
+
+    try {
+      if (!this.initAudioEngine()) {
+        return;
+      }
+
+      await this.resumeAudioContext();
+      this.rebuildMixNodes(config.sounds);
+
+      const basePlayDuration = Math.max(0, Number(this.data.playDuration) || 0);
+      this._playBaseDuration = basePlayDuration;
+      this._playStartAt = Date.now();
+
+      const nextData = {
+        isPlaying: true,
+        sessionTimeText: this.formatClock(basePlayDuration)
+      };
+
+      if (this.data.timerMinutes > 0) {
+        const cachedRemaining = Number(this.data.remainingTime) || 0;
+        const nextRemainingTime = cachedRemaining > 0 ? cachedRemaining : this.data.timerMinutes * 60;
+        nextData.remainingTime = nextRemainingTime;
+        nextData.remainingTimeText = this.formatTime(nextRemainingTime);
+      } else {
+        nextData.remainingTime = 0;
+        nextData.remainingTimeText = '00:00';
+      }
+
+      this.setData(nextData);
+      this.startTimer();
+
+      console.log('开始播放治疗音频', config);
+    } catch (error) {
+      console.error('开始播放失败:', error);
+      this.stopAllSoundNodes();
+      this.setData({ isPlaying: false });
+      wx.showToast({ title: '播放失败，请重试', icon: 'none' });
+    } finally {
+      this._isStarting = false;
+    }
   },
 
   // 停止播放
-  stopPlay() {
-    console.log('停止播放');
+  stopPlay(options = {}) {
+    const { isTimerEnd = false } = options;
+
+    this.stopAllSoundNodes();
     this.clearTimer();
-    this.savePlayRecord();
+
+    const segmentDuration = this._playStartAt ? Math.max(1, Math.floor((Date.now() - this._playStartAt) / 1000)) : 0;
+    const totalDuration = this._playBaseDuration + segmentDuration;
+    this._playStartAt = 0;
+    this._playBaseDuration = totalDuration;
+
+    const nextData = {
+      isPlaying: false,
+      playDuration: totalDuration,
+      sessionTimeText: this.formatClock(totalDuration)
+    };
+
+    if (this.data.timerMinutes > 0) {
+      const remainingTime = isTimerEnd ? 0 : Math.max(0, Number(this.data.remainingTime) || 0);
+      nextData.remainingTime = remainingTime;
+      nextData.remainingTimeText = this.formatTime(remainingTime);
+    } else {
+      nextData.remainingTime = 0;
+      nextData.remainingTimeText = '00:00';
+    }
+
+    this.setData(nextData);
+
+    if (segmentDuration > 0) {
+      this.uploadTreatmentDuration(segmentDuration);
+    }
+
+    console.log('停止播放');
   },
 
-  // 开始倒计时
-  startTimer() {
-    if (this.data.timerInterval) return;
+  // 初始化音频引擎
+  initAudioEngine() {
+    if (this._audioContext && this._masterGain) {
+      return true;
+    }
 
-    const interval = setInterval(() => {
-      let remaining = this.data.remainingTime;
-      if (remaining > 0) {
-        remaining--;
-        this.setData({ remainingTime: remaining });
-      } else {
-        // 倒计时结束
-        this.onPlayToggle();
+    try {
+      if (typeof wx.createWebAudioContext === 'function') {
+        this._audioContext = wx.createWebAudioContext();
+      } else if (typeof WebAudioContext !== 'undefined') {
+        this._audioContext = new WebAudioContext();
+      } else if (typeof AudioContext !== 'undefined') {
+        this._audioContext = new AudioContext();
+      }
+
+      if (!this._audioContext) {
+        throw new Error('当前基础库不支持 Web Audio');
+      }
+
+      this._masterGain = this._audioContext.createGain();
+      this._masterGain.gain.value = this.volumeToGain(this.data.volume);
+      this._masterGain.connect(this._audioContext.destination);
+      return true;
+    } catch (error) {
+      console.error('初始化音频引擎失败:', error);
+      if (!this._audioInitErrorShown) {
+        this._audioInitErrorShown = true;
+        wx.showToast({ title: '当前设备不支持该音频能力', icon: 'none' });
+      }
+      return false;
+    }
+  },
+
+  async resumeAudioContext() {
+    if (!this._audioContext || typeof this._audioContext.resume !== 'function') {
+      return;
+    }
+
+    const resumeResult = this._audioContext.resume();
+    if (!resumeResult || typeof resumeResult.then !== 'function') {
+      return;
+    }
+
+    await Promise.race([
+      resumeResult.catch(() => null),
+      new Promise(resolve => setTimeout(resolve, 800))
+    ]);
+  },
+
+  rebuildMixNodes(sounds) {
+    this.stopAllSoundNodes();
+    sounds.forEach(sound => {
+      this._soundNodes[sound.id] = this.createSoundNode(sound);
+    });
+  },
+
+  createSoundNode(sound) {
+    const gain = this._audioContext.createGain();
+    gain.gain.value = this.volumeToGain(sound.volume || 0);
+    gain.connect(this._masterGain);
+
+    const nodes = { gain, oscillators: [], extraNodes: [] };
+    const now = this._audioContext.currentTime || 0;
+
+    const createOsc = (type, freq, targetNode = gain) => {
+      const osc = this._audioContext.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.connect(targetNode);
+      osc.start();
+      nodes.oscillators.push(osc);
+      return osc;
+    };
+
+    switch (sound.id) {
+      case 'pure':
+        createOsc('sine', sound.frequency || 1000);
+        break;
+      case 'triangle':
+        createOsc('triangle', sound.frequency || 500);
+        break;
+      case 'square':
+        createOsc('square', sound.frequency || 500);
+        break;
+      case 'am': {
+        const ampGain = this._audioContext.createGain();
+        ampGain.gain.value = 0.5;
+        ampGain.connect(gain);
+
+        const modGain = this._audioContext.createGain();
+        modGain.gain.value = 0.5;
+        modGain.connect(ampGain.gain);
+
+        createOsc('sine', sound.carrierFreq || 1000, ampGain);
+        createOsc('sine', sound.modFreq || 10, modGain);
+
+        nodes.extraNodes.push(ampGain, modGain);
+        break;
+      }
+      case 'narrow': {
+        const center = sound.frequency || 4000;
+        const bandwidth = Math.max(20, sound.bandwidth || 100);
+        [-0.4, -0.2, 0, 0.2, 0.4].forEach(offset => {
+          const freq = Math.max(80, center + bandwidth * offset);
+          createOsc('sine', freq);
+        });
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.35;
+        break;
+      }
+      case 'white': {
+        [180, 420, 860, 1400, 2600, 4200].forEach(freq => createOsc('triangle', freq));
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.22;
+        break;
+      }
+      case 'pink': {
+        [120, 260, 520, 900, 1600, 2800].forEach(freq => createOsc('sine', freq));
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.28;
+        break;
+      }
+      case 'nature': {
+        const map = {
+          rain: [330, 480, 760, 1200],
+          stream: [180, 260, 420, 680],
+          sea: [90, 140, 220, 360],
+          bird: [1200, 1800, 2600, 3400]
+        };
+        const freqs = map[sound.subType || 'rain'] || map.rain;
+        freqs.forEach(freq => createOsc('sine', freq));
+        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.2;
+        break;
+      }
+      default:
+        createOsc('sine', sound.frequency || 1000);
+    }
+
+    return nodes;
+  },
+
+  stopAllSoundNodes() {
+    Object.keys(this._soundNodes).forEach(id => {
+      const node = this._soundNodes[id];
+      if (!node) {
+        return;
+      }
+
+      node.oscillators.forEach(osc => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch (error) {
+          console.warn('停止振荡器失败:', error);
+        }
+      });
+
+      node.extraNodes.forEach(extra => {
+        try {
+          extra.disconnect();
+        } catch (error) {
+          console.warn('断开附加节点失败:', error);
+        }
+      });
+
+      try {
+        node.gain.disconnect();
+      } catch (error) {
+        console.warn('断开增益节点失败:', error);
+      }
+    });
+
+    this._soundNodes = {};
+  },
+
+  destroyAudioEngine() {
+    this.stopAllSoundNodes();
+
+    if (this._masterGain) {
+      try {
+        this._masterGain.disconnect();
+      } catch (error) {
+        console.warn('断开主增益失败:', error);
+      }
+      this._masterGain = null;
+    }
+
+    if (this._audioContext && typeof this._audioContext.close === 'function') {
+      try {
+        this._audioContext.close();
+      } catch (error) {
+        console.warn('关闭音频上下文失败:', error);
+      }
+    }
+
+    this._audioContext = null;
+  },
+
+  // 开始计时
+  startTimer() {
+    this.clearTimer();
+
+    if (!this.data.isPlaying) {
+      return;
+    }
+
+    this._timerInterval = setInterval(() => {
+      if (!this.data.isPlaying) {
+        return;
+      }
+
+      const nextData = {};
+      if (this._playStartAt) {
+        const elapsedDuration = Math.max(0, Math.floor((Date.now() - this._playStartAt) / 1000));
+        const nextPlayDuration = this._playBaseDuration + elapsedDuration;
+        nextData.playDuration = nextPlayDuration;
+        nextData.sessionTimeText = this.formatClock(nextPlayDuration);
+      }
+
+      if (this.data.timerMinutes > 0) {
+        const remaining = this.data.remainingTime;
+        if (remaining > 1) {
+          const nextRemainingTime = remaining - 1;
+          nextData.remainingTime = nextRemainingTime;
+          nextData.remainingTimeText = this.formatTime(nextRemainingTime);
+          this.setData(nextData);
+          return;
+        }
+
+        if (Object.keys(nextData).length > 0) {
+          this.setData(nextData);
+        }
+        this.stopPlay({ isTimerEnd: true });
         wx.showToast({ title: '治疗完成', icon: 'success' });
+        return;
+      }
+
+      if (Object.keys(nextData).length > 0) {
+        this.setData(nextData);
       }
     }, 1000);
-
-    this.setData({ timerInterval: interval });
   },
 
   // 清理定时器
   clearTimer() {
-    if (this.data.timerInterval) {
-      clearInterval(this.data.timerInterval);
-      this.setData({ timerInterval: null });
+    if (this._timerInterval) {
+      clearInterval(this._timerInterval);
+      this._timerInterval = null;
     }
   },
 
   // 音量变化
   onVolumeChange(e) {
-    const volume = parseInt(e.detail.value);
+    const volume = parseInt(e.detail.value, 10);
     this.setData({ volume });
-    console.log('调整音量:', volume);
+
+    if (this._masterGain && this._audioContext) {
+      const now = this._audioContext.currentTime || 0;
+      this._masterGain.gain.setTargetAtTime(this.volumeToGain(volume), now, 0.01);
+    }
   },
 
   // 定时选择
   onTimerSelect(e) {
-    const index = parseInt(e.currentTarget.dataset.index);
+    const index = parseInt(e.currentTarget.dataset.index, 10);
     const minutes = this.data.timerOptions[index].value;
 
-    if (this.data.isPlaying && minutes > 0) {
-      // 正在播放时设置定时
-      this.setData({
-        timerMinutes: minutes,
-        remainingTime: minutes * 60
-      });
-      wx.showToast({ title: `已设置 ${minutes} 分钟后停止`, icon: 'none' });
-    } else {
-      this.setData({ timerMinutes: minutes });
+    const remainingTime = this.data.isPlaying && minutes > 0 ? minutes * 60 : 0;
+
+    this.setData({
+      timerMinutes: minutes,
+      remainingTime,
+      remainingTimeText: this.formatTime(remainingTime)
+    });
+
+    if (this.data.isPlaying) {
+      this.startTimer();
     }
   },
 
@@ -158,32 +465,67 @@ Page({
     });
   },
 
-  // 保存播放记录
-  savePlayRecord() {
-    const app = getApp();
-    const userInfo = app.globalData.userInfo;
+  checkLoginAndLoadTreatmentTime() {
+    const userInfo = app.globalData.userInfo || {};
+    const openid = userInfo.openid || userInfo._openid;
+    const isLoggedIn = !!openid;
+    this.setData({ isLoggedIn });
 
-    if (!userInfo || !userInfo.openid) {
+    if (!isLoggedIn) {
       return;
     }
 
-    const config = this.data.treatmentConfig;
-    if (!config) return;
+    this.loadCumulativeTreatmentTime();
+  },
 
+  loadCumulativeTreatmentTime() {
     wx.cloud.callFunction({
-      name: 'savePlayRecord',
+      name: 'updateTreatmentDuration',
       data: {
-        openid: userInfo.openid,
-        playDuration: this.data.playDuration,
-        config: config,
-        playTime: new Date().getTime()
+        action: 'get'
       },
       success: (res) => {
-        console.log('播放记录保存成功', res);
+        const total = (res.result && res.result.data && res.result.data.totalDuration) || 0;
+        this.setData({ totalPlayDuration: total });
       },
       fail: (err) => {
-        console.error('播放记录保存失败', err);
+        console.error('读取累计治疗时长失败', err);
       }
+    });
+  },
+
+  uploadTreatmentDuration(duration) {
+    if (!this.data.isLoggedIn || !duration) {
+      return;
+    }
+
+    wx.cloud.callFunction({
+      name: 'updateTreatmentDuration',
+      data: {
+        action: 'add',
+        duration
+      },
+      success: (res) => {
+        const total = (res.result && res.result.data && res.result.data.totalDuration) || this.data.totalPlayDuration;
+        this.setData({ totalPlayDuration: total });
+        console.log('累计治疗时长更新成功', res);
+      },
+      fail: (err) => {
+        console.error('累计治疗时长更新失败', err);
+      }
+    });
+  },
+
+  onShowRecord() {
+    if (!this.data.isLoggedIn) {
+      wx.showToast({ title: '请先登录后查看记录', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '治疗时间记录',
+      content: `累计播放时长：${this.formatDuration(this.data.totalPlayDuration)}\n本次播放时长：${this.formatDuration(this.data.playDuration)}`,
+      showCancel: false
     });
   },
 
@@ -200,17 +542,15 @@ Page({
           }
         }
       });
-    } else {
-      wx.navigateBack();
+      return;
     }
+
+    wx.navigateBack();
   },
 
-  // 页面卸载时停止播放
-  onUnload() {
-    if (this.data.isPlaying) {
-      this.stopPlay();
-    }
-    this.clearTimer();
+  volumeToGain(volume) {
+    const normalized = Math.min(Math.max(volume / 100, 0), 1);
+    return normalized * normalized;
   },
 
   // 格式化时间显示
@@ -218,5 +558,29 @@ Page({
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  },
+
+  formatClock(seconds) {
+    const totalSeconds = Math.max(0, Number(seconds) || 0);
+    const hours = Math.floor(totalSeconds / 3600);
+    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const secs = totalSeconds % 60;
+    return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  },
+
+  formatDuration(seconds) {
+    const totalSeconds = Math.max(0, Number(seconds) || 0);
+    const hours = Math.floor(totalSeconds / 3600);
+    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const secs = totalSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}小时${mins}分${secs}秒`;
+    }
+    if (mins > 0) {
+      return `${mins}分${secs}秒`;
+    }
+    return `${secs}秒`;
   }
 });
+

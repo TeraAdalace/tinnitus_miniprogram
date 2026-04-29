@@ -69,7 +69,7 @@
 }
 
 .vas-label {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #999999;
 }
 
@@ -89,7 +89,7 @@
   transform: translateX(-50%);
   background: #0052d9;
   color: #ffffff;
-  font-size: 24rpx;
+  font-size: 28rpx;
   padding: 8rpx 16rpx;
   border-radius: 8rpx;
   min-width: 48rpx;
