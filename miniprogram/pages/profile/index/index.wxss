@@ -151,6 +151,40 @@
   margin-left: 8rpx;
 }
 
+.payment-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.payment-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.payment-status {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.payment-status.is-paid {
+  color: #00a870;
+  background: rgba(0, 168, 112, 0.12);
+}
+
+.payment-status.not-paid {
+  color: #d97706;
+  background: rgba(217, 119, 6, 0.12);
+}
+
+.pay-btn {
+  margin-left: auto;
+}
+
+
 /* 菜单部分 */
 .menu-section {
   margin-bottom: 32rpx;

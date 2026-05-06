@@ -8,14 +8,24 @@
     </t-button>
   </view>
 
+  <!-- 未付费状态 -->
+  <view class="paywall-container" wx:if="{{isLoggedIn && !isPaid && !loading}}">
+    <t-icon name="sound" size="120rpx" color="#E5E7EB" />
+    <text class="paywall-text">治疗服务暂未开通</text>
+    <text class="paywall-hint">完成支付后即可使用治疗列表、音声定制与播放功能</text>
+    <t-button theme="primary" size="large" bindtap="onPayTreatment">
+      立即支付开通
+    </t-button>
+  </view>
+
   <!-- Loading State -->
-  <view class="loading-container" wx:if="{{loading && isLoggedIn}}">
+  <view class="loading-container" wx:if="{{loading && isLoggedIn && isPaid}}">
     <t-loading theme="circular" size="40rpx" />
     <text class="loading-text">加载中...</text>
   </view>
 
   <!-- Empty State -->
-  <view class="empty-container" wx:if="{{isLoggedIn && !loading && soundConfigs.length === 0}}">
+  <view class="empty-container" wx:if="{{isLoggedIn && isPaid && !loading && soundConfigs.length === 0}}">
     <t-icon name="sound" size="120rpx" color="#E5E7EB" />
     <text class="empty-text">暂无定制音声</text>
     <text class="empty-hint">前往混音器创建您的专属音声</text>
@@ -25,7 +35,7 @@
   </view>
 
   <!-- Sound Config Cards -->
-  <view class="content" wx:if="{{isLoggedIn && !loading && soundConfigs.length > 0}}">
+  <view class="content" wx:if="{{isLoggedIn && isPaid && !loading && soundConfigs.length > 0}}">
     <block wx:for="{{soundConfigs}}" wx:key="_id">
       <view class="sound-card">
         <!-- Card Header -->
@@ -81,7 +91,7 @@
   </view>
 
   <!-- FAB Button -->
-  <view class="fab-container" wx:if="{{isLoggedIn}}" bindtap="goToMixer">
+  <view class="fab-container" wx:if="{{isLoggedIn && isPaid}}" bindtap="goToMixer">
     <view class="fab-btn">
       <t-icon name="add" size="48rpx" color="#fff" />
     </view>

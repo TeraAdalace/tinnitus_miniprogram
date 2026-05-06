@@ -34,6 +34,8 @@ exports.main = async (event, context) => {
         avatar: 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0', // 默认头像
         phone: '',
         gender: '保密',
+        isPaid: false,
+        paidTime: null,
         createTime: db.serverDate(),
         updateTime: db.serverDate()
       }

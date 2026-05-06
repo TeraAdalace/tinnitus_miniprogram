@@ -167,19 +167,46 @@ Page({
 
   onEditProfile() {
     wx.navigateTo({
-      url: '/pages/profile/edit/index'
+      url: '/pages/profile/edit/index',
+    });
+  },
+  onGoTreatment() {
+    wx.switchTab({
+      url: '/pages/treatment/list/index',
     });
   },
 
+  onGoHistory() {
+    wx.navigateTo({
+      url: '/pages/health/history/index',
+    });
+  },
   onGoBindPhone() {
     wx.navigateTo({
-      url: '/pages/profile/edit/index?focus=phone'
+      url: '/pages/profile/edit/index?focus=phone',
     })
   },
 
   onGoAbout() {
     wx.navigateTo({
       url: '/pages/profile/about/index'
+    })
+  },
+
+  onPayTreatment() {
+    wx.showModal({
+      title: '确认开通治疗服务',
+      content: '将前往沙箱支付页面查看付费内容与金额，支付完成后即可使用治疗功能。',
+      confirmText: '确认开通',
+      success: ({ confirm }) => {
+        if (!confirm) {
+          return
+        }
+
+        wx.navigateTo({
+          url: '/pages/payment/treatment/index?from=profile'
+        })
+      }
     })
   },
 

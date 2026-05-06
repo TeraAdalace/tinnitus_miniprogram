@@ -176,8 +176,64 @@
   box-shadow: 0 2rpx 8rpx rgba(0, 82, 217, 0.2);
 }
 
+/* 未付费状态 */
+.paywall-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 60rpx;
+  text-align: center;
+}
+
+.paywall-text {
+  font-size: 32rpx;
+  color: #1F2937;
+  font-weight: 600;
+  margin-top: 32rpx;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.paywall-hint {
+  font-size: 28rpx;
+  color: #9CA3AF;
+  margin-bottom: 48rpx;
+  display: block;
+  line-height: 1.7;
+}
+
+/* 未付费状态 */
+.paywall-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 60rpx;
+  text-align: center;
+}
+
+.paywall-text {
+  font-size: 32rpx;
+  color: #1F2937;
+  font-weight: 600;
+  margin-top: 32rpx;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.paywall-hint {
+  font-size: 28rpx;
+  color: #9CA3AF;
+  margin-bottom: 48rpx;
+  display: block;
+  line-height: 1.7;
+}
+
 /* Loading State */
 .loading-container {
+
+
   display: flex;
   flex-direction: column;
   align-items: center;

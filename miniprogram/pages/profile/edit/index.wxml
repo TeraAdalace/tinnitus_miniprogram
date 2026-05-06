@@ -50,6 +50,9 @@
           />
         </view>
       </t-cell>
+      <t-cell title="OpenID">
+        <view slot="note" class="openid-text">{{userInfo.openid || userInfo._openid || '-'}}</view>
+      </t-cell>
     </t-cell-group>
   </view>
 

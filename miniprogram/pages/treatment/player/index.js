@@ -1,6 +1,22 @@
 // pages/treatment/player/index.js
 const app = getApp();
-
+const NATURE_SOUND_FILES = {
+  stream: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/小溪流.m4a'
+  },
+  sea: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/自然海浪声.m4a'
+  },
+  bugs: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/虫鸣.m4a'
+  },
+  rain: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/雨声.m4a'
+  },
+  wind: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/风声.m4a'
+  }
+};
 Page({
   data: {
     isPlaying: false,
@@ -36,10 +52,44 @@ Page({
     this._timerInterval = null;
     this._playStartAt = 0;
     this._playBaseDuration = 0;
+    this._natureUrlCache = {};
+
+    if (!this.ensureTreatmentAccess()) {
+      return;
+    }
 
     this.initFromGlobalConfig();
     this.checkLoginAndLoadTreatmentTime();
   },
+
+  ensureTreatmentAccess() {
+    const userInfo = app.globalData.userInfo || {};
+    const openid = userInfo.openid || userInfo._openid;
+
+    if (!openid) {
+      app.globalData.loginRedirectPath = '/pages/treatment/player/index';
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({
+          url: '/pages/profile/index/index'
+        });
+      }, 300);
+      return false;
+    }
+
+    if (!userInfo.isPaid) {
+      wx.showToast({ title: '请先开通治疗服务', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({
+          url: '/pages/treatment/list/index'
+        });
+      }, 300);
+      return false;
+    }
+
+    return true;
+  },
+
 
   onHide() {
     if (this.data.isPlaying) {
@@ -238,7 +288,7 @@ Page({
     gain.gain.value = this.volumeToGain(sound.volume || 0);
     gain.connect(this._masterGain);
 
-    const nodes = { gain, oscillators: [], extraNodes: [] };
+    const nodes = { gain, oscillators: [], extraNodes: [], natureAudio: null, disposed: false };
     const now = this._audioContext.currentTime || 0;
 
     const createOsc = (type, freq, targetNode = gain) => {
@@ -297,15 +347,15 @@ Page({
         break;
       }
       case 'nature': {
-        const map = {
-          rain: [330, 480, 760, 1200],
-          stream: [180, 260, 420, 680],
-          sea: [90, 140, 220, 360],
-          bird: [1200, 1800, 2600, 3400]
-        };
-        const freqs = map[sound.subType || 'rain'] || map.rain;
-        freqs.forEach(freq => createOsc('sine', freq));
-        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.2;
+        const natureAudio = wx.createInnerAudioContext();
+        natureAudio.loop = true;
+        natureAudio.autoplay = false;
+
+        nodes.natureAudio = natureAudio;
+        gain.gain.value = 0;
+
+        this.setNatureNodeVolume(nodes, sound);
+        this.startNatureAudio(nodes, sound);
         break;
       }
       default:
@@ -320,6 +370,18 @@ Page({
       const node = this._soundNodes[id];
       if (!node) {
         return;
+      }
+
+      node.disposed = true;
+
+      if (node.natureAudio) {
+        try {
+          node.natureAudio.stop();
+          node.natureAudio.destroy();
+        } catch (error) {
+          console.warn('停止自然音失败:', error);
+        }
+        node.natureAudio = null;
       }
 
       node.oscillators.forEach(osc => {
@@ -551,6 +613,104 @@ Page({
   volumeToGain(volume) {
     const normalized = Math.min(Math.max(volume / 100, 0), 1);
     return normalized * normalized;
+  },
+
+  getNatureSoundFile(subType) {
+    return NATURE_SOUND_FILES[subType] || NATURE_SOUND_FILES.rain;
+  },
+
+  async resolveNatureAudioSrc(subType) {
+    const soundFile = this.getNatureSoundFile(subType);
+    if (this._natureUrlCache[soundFile.fileID]) {
+      return this._natureUrlCache[soundFile.fileID];
+    }
+
+    const cacheUrl = (url) => {
+      this._natureUrlCache[soundFile.fileID] = url;
+      return url;
+    };
+
+    try {
+      const res = await wx.cloud.getTempFileURL({
+        fileList: [soundFile.fileID]
+      });
+      const file = res.fileList && res.fileList[0];
+      const url = file && file.tempFileURL;
+
+      if (url) {
+        return cacheUrl(url);
+      }
+
+      console.warn('播放器前端获取自然音临时链接失败:', { subType, fileID: soundFile.fileID, file });
+    } catch (error) {
+      console.warn('播放器前端获取自然音临时链接异常:', { subType, fileID: soundFile.fileID, error });
+    }
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getNatureSoundUrl',
+        data: {
+          subType,
+          fileID: soundFile.fileID
+        }
+      });
+      const result = res.result || {};
+
+      if (result.code === 0 && result.url) {
+        return cacheUrl(result.url);
+      }
+
+      console.warn('播放器云函数获取自然音临时链接失败:', result);
+    } catch (error) {
+      console.warn('播放器调用自然音链接云函数失败:', error);
+    }
+
+    throw new Error(`获取自然音链接失败：${soundFile.fileID}`);
+  },
+
+  getNatureOutputVolume(soundVolume = 0) {
+    const normalizedSound = Math.min(Math.max(soundVolume / 100, 0), 1);
+    const normalizedTotal = Math.min(Math.max((this.data.volume || 0) / 100, 0), 1);
+    return normalizedSound * normalizedTotal;
+  },
+
+  setNatureNodeVolume(node, sound) {
+    if (!node || !node.natureAudio || !sound) {
+      return;
+    }
+
+    node.natureAudio.volume = this.getNatureOutputVolume(sound.volume || 0);
+  },
+
+  async startNatureAudio(node, sound) {
+    if (!node || !node.natureAudio || !sound) {
+      return;
+    }
+
+    try {
+      const src = await this.resolveNatureAudioSrc(sound.subType || 'rain');
+      if (node.disposed || !node.natureAudio) {
+        return;
+      }
+
+      node.natureAudio.onError((error) => {
+        if (node.disposed) {
+          return;
+        }
+
+        console.error('播放器自然音播放错误:', error, src);
+        wx.showToast({ title: '自然音播放失败', icon: 'none' });
+        this.stopAllSoundNodes();
+        this.setData({ isPlaying: false });
+      });
+      node.natureAudio.src = src;
+      node.natureAudio.loop = true;
+      this.setNatureNodeVolume(node, sound);
+      node.natureAudio.play();
+    } catch (error) {
+      console.error('播放器播放自然音失败:', error);
+      wx.showToast({ title: '自然音加载失败', icon: 'none' });
+    }
   },
 
   // 格式化时间显示

@@ -14,7 +14,8 @@
     "pages/education/detail/index",
     "pages/profile/index/index",
     "pages/profile/edit/index",
-    "pages/profile/about/index"
+    "pages/profile/about/index",
+    "pages/payment/treatment/index"
   ],
   "window": {
     "backgroundTextStyle": "light",

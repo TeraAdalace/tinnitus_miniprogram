@@ -1,0 +1,12 @@
+{
+  "name": "getNatureSoundUrl",
+  "version": "1.0.0",
+  "description": "获取自然音云存储临时播放链接",
+  "main": "index.js",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

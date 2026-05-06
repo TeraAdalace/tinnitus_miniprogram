@@ -1,6 +1,24 @@
 // pages/treatment/mixer/index.js
 const app = getApp();
 
+const NATURE_SOUND_FILES = {
+  stream: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/小溪流.m4a'
+  },
+  sea: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/自然海浪声.m4a'
+  },
+  bugs: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/虫鸣.m4a'
+  },
+  rain: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/雨声.m4a'
+  },
+  wind: {
+    fileID: 'cloud://wechatapp-0gkjvh9574d5f16c.7765-wechatapp-0gkjvh9574d5f16c-1407893130/sounds/风声.m4a'
+  }
+};
+
 Page({
   data: {
     // 声音类型列表
@@ -19,7 +37,8 @@ Page({
       { id: 'rain', name: '雨声' },
       { id: 'stream', name: '溪流声' },
       { id: 'sea', name: '海浪声' },
-      { id: 'bird', name: '鸟鸣声' }
+      { id: 'bugs', name: '虫鸣声' },
+      { id: 'wind', name: '风声' }
     ],
     // 定时关闭选项
     timerOptions: [
@@ -44,6 +63,37 @@ Page({
     this._stopTimer = null;
     this._isStarting = false;
     this._audioInitErrorShown = false;
+    this._natureUrlCache = {};
+
+    this.ensureTreatmentAccess();
+  },
+
+  ensureTreatmentAccess() {
+    const userInfo = app.globalData.userInfo || {};
+    const openid = userInfo.openid || userInfo._openid;
+
+    if (!openid) {
+      app.globalData.loginRedirectPath = '/pages/treatment/mixer/index';
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({
+          url: '/pages/profile/index/index'
+        });
+      }, 300);
+      return false;
+    }
+
+    if (!userInfo.isPaid) {
+      wx.showToast({ title: '请先开通治疗服务', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({
+          url: '/pages/treatment/list/index'
+        });
+      }, 300);
+      return false;
+    }
+
+    return true;
   },
 
   onHide() {
@@ -177,6 +227,12 @@ Page({
     if (this.data.isPlaying && this._masterGain && this._audioContext) {
       const now = this._audioContext.currentTime || 0;
       this._masterGain.gain.setTargetAtTime(this.volumeToGain(volume), now, 0.01);
+    }
+
+    const natureSound = this.data.soundTypes.find(item => item.id === 'nature');
+    const natureNode = this._soundNodes.nature;
+    if (this.data.isPlaying && natureSound && natureNode) {
+      this.setNatureNodeVolume(natureNode, natureSound);
     }
   },
 
@@ -326,7 +382,7 @@ Page({
     gain.gain.value = this.volumeToGain(sound.volume || 0);
     gain.connect(this._masterGain);
 
-    const nodes = { gain, oscillators: [], extraNodes: [] };
+    const nodes = { gain, oscillators: [], extraNodes: [], natureAudio: null, disposed: false };
     const now = this._audioContext.currentTime || 0;
 
     const createOsc = (type, freq, targetGain = gain) => {
@@ -388,15 +444,15 @@ Page({
         break;
       }
       case 'nature': {
-        const map = {
-          rain: [330, 480, 760, 1200],
-          stream: [180, 260, 420, 680],
-          sea: [90, 140, 220, 360],
-          bird: [1200, 1800, 2600, 3400]
-        };
-        const freqs = map[sound.subType || 'rain'] || map.rain;
-        freqs.forEach(freq => createOsc('sine', freq));
-        gain.gain.value = this.volumeToGain(sound.volume || 0) * 0.2;
+        const natureAudio = wx.createInnerAudioContext();
+        natureAudio.loop = true;
+        natureAudio.autoplay = false;
+
+        nodes.natureAudio = natureAudio;
+        gain.gain.value = 0;
+
+        this.setNatureNodeVolume(nodes, sound);
+        this.startNatureAudio(nodes, sound);
         break;
       }
       default:
@@ -411,13 +467,18 @@ Page({
       return;
     }
 
-    if (id === 'nature' || id === 'narrow' || id === 'white' || id === 'pink') {
-      this.rebuildSingleSound(id);
+    const sound = this.data.soundTypes.find(item => item.id === id);
+    const node = this._soundNodes[id];
+
+    if (id === 'nature') {
+      this.setNatureNodeVolume(node, sound);
       return;
     }
 
-    const sound = this.data.soundTypes.find(item => item.id === id);
-    const node = this._soundNodes[id];
+    if (id === 'narrow' || id === 'white' || id === 'pink') {
+      this.rebuildSingleSound(id);
+      return;
+    }
     if (!sound || !node || !this._audioContext) {
       return;
     }
@@ -447,6 +508,18 @@ Page({
     const node = this._soundNodes[id];
     if (!node) {
       return;
+    }
+
+    node.disposed = true;
+
+    if (node.natureAudio) {
+      try {
+        node.natureAudio.stop();
+        node.natureAudio.destroy();
+      } catch (error) {
+        console.warn('停止自然音失败:', error);
+      }
+      node.natureAudio = null;
     }
 
     node.oscillators.forEach(osc => {
@@ -524,6 +597,103 @@ Page({
   volumeToGain(volume) {
     const normalized = Math.min(Math.max(volume / 100, 0), 1);
     return normalized * normalized;
+  },
+
+  getNatureSoundFile(subType) {
+    return NATURE_SOUND_FILES[subType] || NATURE_SOUND_FILES.rain;
+  },
+
+  async resolveNatureAudioSrc(subType) {
+    const soundFile = this.getNatureSoundFile(subType);
+    if (this._natureUrlCache[soundFile.fileID]) {
+      return this._natureUrlCache[soundFile.fileID];
+    }
+
+    const cacheUrl = (url) => {
+      this._natureUrlCache[soundFile.fileID] = url;
+      return url;
+    };
+
+    try {
+      const res = await wx.cloud.getTempFileURL({
+        fileList: [soundFile.fileID]
+      });
+      const file = res.fileList && res.fileList[0];
+      const url = file && file.tempFileURL;
+
+      if (url) {
+        return cacheUrl(url);
+      }
+
+      console.warn('前端获取自然音临时链接失败:', { subType, fileID: soundFile.fileID, file });
+    } catch (error) {
+      console.warn('前端获取自然音临时链接异常:', { subType, fileID: soundFile.fileID, error });
+    }
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getNatureSoundUrl',
+        data: {
+          subType,
+          fileID: soundFile.fileID
+        }
+      });
+      const result = res.result || {};
+
+      if (result.code === 0 && result.url) {
+        return cacheUrl(result.url);
+      }
+
+      console.warn('云函数获取自然音临时链接失败:', result);
+    } catch (error) {
+      console.warn('调用自然音链接云函数失败:', error);
+    }
+
+    throw new Error(`获取自然音链接失败：${soundFile.fileID}`);
+  },
+
+  getNatureOutputVolume(soundVolume = 0) {
+    const normalizedSound = Math.min(Math.max(soundVolume / 100, 0), 1);
+    const normalizedTotal = Math.min(Math.max((this.data.totalVolume || 0) / 100, 0), 1);
+    return normalizedSound * normalizedTotal;
+  },
+
+  setNatureNodeVolume(node, sound) {
+    if (!node || !node.natureAudio || !sound) {
+      return;
+    }
+
+    node.natureAudio.volume = this.getNatureOutputVolume(sound.volume || 0);
+  },
+
+  async startNatureAudio(node, sound) {
+    if (!node || !node.natureAudio || !sound) {
+      return;
+    }
+
+    try {
+      const src = await this.resolveNatureAudioSrc(sound.subType || 'rain');
+      if (node.disposed || !node.natureAudio) {
+        return;
+      }
+
+      node.natureAudio.onError((error) => {
+        if (node.disposed) {
+          return;
+        }
+
+        console.error('自然音播放错误:', error, src);
+        wx.showToast({ title: '自然音播放失败', icon: 'none' });
+        this.stopSoundNode('nature');
+      });
+      node.natureAudio.src = src;
+      node.natureAudio.loop = true;
+      this.setNatureNodeVolume(node, sound);
+      node.natureAudio.play();
+    } catch (error) {
+      console.error('播放自然音失败:', error);
+      wx.showToast({ title: '自然音加载失败', icon: 'none' });
+    }
   },
 
   // 获取混音配置
@@ -764,3 +934,4 @@ Page({
     return color;
   }
 });
+           

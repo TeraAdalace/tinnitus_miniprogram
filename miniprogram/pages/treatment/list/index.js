@@ -5,8 +5,10 @@ Page({
   data: {
     soundConfigs: [],
     loading: false,
-    isLoggedIn: false
+    isLoggedIn: false,
+    isPaid: false
   },
+
 
   onLoad() {
     this.checkLoginStatus();
@@ -19,21 +21,49 @@ Page({
 
   // 检查登录状态
   checkLoginStatus() {
-    const userInfo = app.globalData.userInfo;
+    const userInfo = app.globalData.userInfo || {};
     const openid = userInfo.openid || userInfo._openid;
-    const isLoggedIn = userInfo && openid;
+    const isLoggedIn = !!openid;
+    const isPaid = !!userInfo.isPaid;
 
-    this.setData({ isLoggedIn });
+    this.setData({
+      isLoggedIn,
+      isPaid
+    });
 
-    if (isLoggedIn) {
+    if (isLoggedIn && isPaid) {
       this.loadSoundConfigs();
+      return;
     }
+
+    this.setData({
+      loading: false,
+      soundConfigs: []
+    });
+  },
+
+  onPayTreatment() {
+    wx.showModal({
+      title: '确认开通治疗服务',
+      content: '将前往沙箱支付页面查看付费内容与金额，支付完成后即可使用治疗列表、音声播放与定制功能。',
+      confirmText: '确认开通',
+      success: ({ confirm }) => {
+        if (!confirm) {
+          return;
+        }
+
+        wx.navigateTo({
+          url: '/pages/payment/treatment/index?from=treatment'
+        });
+      }
+    });
   },
 
   // 加载音声配置列表
   loadSoundConfigs() {
-    const userInfo = app.globalData.userInfo;
+    const userInfo = app.globalData.userInfo || {};
     const openid = userInfo.openid || userInfo._openid;
+
 
     if (!openid) {
       this.setData({ isLoggedIn: false });
@@ -198,6 +228,11 @@ Page({
 
   // 跳转到混音器
   goToMixer() {
+    if (!this.data.isPaid) {
+      wx.showToast({ title: '请先开通治疗服务', icon: 'none' });
+      return;
+    }
+
     wx.navigateTo({
       url: '/pages/treatment/mixer/index'
     });

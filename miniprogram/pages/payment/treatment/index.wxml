@@ -1,0 +1,48 @@
+<view class="payment-page">
+  <view class="hero-card">
+    <view class="pay-icon-wrap">
+      <t-icon name="wallet" size="72rpx" color="#0052D9" />
+    </view>
+    <view class="pay-title">{{productName}}</view>
+    <view class="pay-desc">支付成功后即可使用定制声治疗功能</view>
+    <view class="pay-amount">{{priceText}}</view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">付费内容</view>
+    <block wx:for="{{rights}}" wx:key="*this">
+      <view class="right-item">
+        <t-icon name="check" size="32rpx" color="#0052D9" />
+        <text>{{item}}</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="section-card order-card">
+    <view class="section-title">订单信息</view>
+    <view class="order-row">
+      <text>商品名称</text>
+      <text>{{productName}}</text>
+    </view>
+    <view class="order-row">
+      <text>支付金额</text>
+      <text class="order-price">{{priceText}}</text>
+    </view>
+    <view class="order-row">
+      <text>订单状态</text>
+      <text>{{orderStatus}}</text>
+    </view>
+    <view class="order-no" wx:if="{{outTradeNo}}">商户订单号：{{outTradeNo}}</view>
+    <view class="order-tip" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+    <t-button wx:if="{{errorMessage}}" theme="primary" variant="outline" size="medium" block bind:tap="onRetryCreate" loading="{{orderLoading}}">
+      重新创建沙箱订单
+    </t-button>
+  </view>
+
+  <view class="bottom-actions">
+    <t-button theme="primary" size="large" block bind:tap="onPay" loading="{{paying || orderLoading}}" disabled="{{paying || orderLoading || !outTradeNo}}">
+      确认支付
+    </t-button>
+  </view>
+</view>
+

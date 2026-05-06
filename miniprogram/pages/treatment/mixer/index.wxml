@@ -61,7 +61,7 @@
               <text class="param-label">声音类型</text>
               <picker mode="selector" range="{{natureSubTypes}}" range-key="name" bindchange="onNatureSubTypeChange" data-id="{{item.id}}">
                 <view class="picker-value">
-                  <text>{{natureSubTypes[item.subType === 'rain' ? 0 : item.subType === 'stream' ? 1 : item.subType === 'sea' ? 2 : 3].name || '雨声'}}</text>
+                  <text>{{natureSubTypes[item.subType === 'rain' ? 0 : item.subType === 'stream' ? 1 : item.subType === 'sea' ? 2 : item.subType === 'bugs' ? 3 : 4].name || '雨声'}}</text>
                   <t-icon name="chevron-down" size="16" color="#999999" />
                 </view>
               </picker>

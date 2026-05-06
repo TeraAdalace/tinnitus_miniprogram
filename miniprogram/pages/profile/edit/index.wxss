@@ -86,7 +86,14 @@
   text-align: right;
 }
 
-
+.openid-text {
+  max-width: 420rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #666;
+  text-align: right;
+  word-break: break-all;
+}
 
 .footer {
   position: fixed;

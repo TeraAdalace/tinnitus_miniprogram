@@ -30,6 +30,12 @@ exports.main = async (event, context) => {
     if (updateData.gender) {
       updateFields.gender = updateData.gender
     }
+    if (updateData.isPaid !== undefined) {
+      updateFields.isPaid = !!updateData.isPaid
+    }
+    if (Object.prototype.hasOwnProperty.call(updateData, 'paidTime')) {
+      updateFields.paidTime = updateData.paidTime
+    }
 
     // 添加更新时间
     updateFields.updateTime = db.serverDate()

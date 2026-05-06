@@ -57,6 +57,18 @@
               去绑定
             </t-button>
           </view>
+          <view class="payment-row">
+            <text class="payment-label">治疗权限</text>
+            <text class="payment-status {{userInfo.isPaid ? 'is-paid' : 'not-paid'}}">{{userInfo.isPaid ? '已支付' : '未支付'}}</text>
+            <t-button wx:if="{{!userInfo.isPaid}}"
+              theme="primary"
+              size="extra-small"
+              class="pay-btn"
+              bind:tap="onPayTreatment"
+            >
+              立即开通
+            </t-button>
+          </view>
         </view>
       </view>
     </t-card>
@@ -66,8 +78,8 @@
       <view class="section-title">我的服务</view>
       <t-cell-group class="menu-group">
         <t-cell title="个人资料" hover arrow leftIcon="user" bind:click="onEditProfile" note="管理您的个人信息" />
-        <t-cell title="检测记录" hover arrow leftIcon="document-update" note="查看历史检测记录" />
-        <t-cell title="我的音声" hover arrow leftIcon="earphone" note="查看定制遮蔽音声" />
+        <t-cell title="检测记录" hover arrow leftIcon="document-update" bind:tap="onGoHistory" note="查看历史检测记录" />
+        <t-cell title="我的音声" hover arrow leftIcon="earphone" bind:tap="onGoTreatment" note="查看定制遮蔽音声" />
       </t-cell-group>
     </view>
 
