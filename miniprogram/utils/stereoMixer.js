@@ -178,7 +178,28 @@ class StereoMixerEngine {
       return;
     }
     const now = this._audioContext.currentTime || 0;
-    gain.gain.setTargetAtTime(volumeToGain(volume), now, 0.01);
+    const targetGain = volumeToGain(volume);
+    try {
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(targetGain, now);
+    } catch (error) {
+      gain.gain.value = targetGain;
+    }
+  }
+
+  setOscillatorFrequency(oscillator, frequency) {
+    if (!oscillator || !oscillator.frequency || !this._audioContext) {
+      return false;
+    }
+    const nextFrequency = Math.max(1, numberOr(frequency, 1));
+    const now = this._audioContext.currentTime || 0;
+    try {
+      oscillator.frequency.cancelScheduledValues(now);
+      oscillator.frequency.setValueAtTime(nextFrequency, now);
+    } catch (error) {
+      oscillator.frequency.value = nextFrequency;
+    }
+    return true;
   }
 
   createSoundNode(sound, channel) {
@@ -186,7 +207,7 @@ class StereoMixerEngine {
     gain.gain.value = volumeToGain(sound.volume || 0);
     gain.connect(this._channelGains[channel]);
 
-    const nodes = { gain, oscillators: [], extraNodes: [], sources: [], disposed: false };
+    const nodes = { gain, oscillators: [], extraNodes: [], sources: [], disposed: false, volumeScale: 1 };
     const now = this._audioContext.currentTime || 0;
 
     const createOsc = (type, freq, targetNode = gain) => {
@@ -227,16 +248,19 @@ class StereoMixerEngine {
         [-0.4, -0.2, 0, 0.2, 0.4].forEach(offset => {
           createOsc('sine', Math.max(80, center + bandwidth * offset));
         });
-        gain.gain.value = volumeToGain(sound.volume || 0) * 0.35;
+        nodes.volumeScale = 0.35;
+        gain.gain.value = volumeToGain(sound.volume || 0) * nodes.volumeScale;
         break;
       }
       case 'white':
         [180, 420, 860, 1400, 2600, 4200].forEach(freq => createOsc('triangle', freq));
-        gain.gain.value = volumeToGain(sound.volume || 0) * 0.22;
+        nodes.volumeScale = 0.22;
+        gain.gain.value = volumeToGain(sound.volume || 0) * nodes.volumeScale;
         break;
       case 'pink':
         [120, 260, 520, 900, 1600, 2800].forEach(freq => createOsc('sine', freq));
-        gain.gain.value = volumeToGain(sound.volume || 0) * 0.28;
+        nodes.volumeScale = 0.28;
+        gain.gain.value = volumeToGain(sound.volume || 0) * nodes.volumeScale;
         break;
       case 'nature':
         this.startNatureBufferSource(nodes, sound);
@@ -334,6 +358,58 @@ class StereoMixerEngine {
         result.then(resolve).catch(reject);
       }
     });
+  }
+
+  setSoundVolume(channel, key, volume) {
+    const node = this._soundNodes[channel] && this._soundNodes[channel][key];
+    if (!node || !node.gain || !this._audioContext) {
+      return false;
+    }
+    const now = this._audioContext.currentTime || 0;
+    const targetGain = volumeToGain(volume) * (node.volumeScale || 1);
+    try {
+      node.gain.gain.cancelScheduledValues(now);
+      node.gain.gain.setValueAtTime(targetGain, now);
+    } catch (error) {
+      node.gain.gain.value = targetGain;
+    }
+    return true;
+  }
+
+  setSoundParams(channel, key, sound) {
+    const node = this._soundNodes[channel] && this._soundNodes[channel][key];
+    if (!node || !sound || !this._audioContext) {
+      return false;
+    }
+
+    switch (sound.id) {
+      case 'pure':
+        return this.setOscillatorFrequency(node.oscillators[0], numberOr(sound.frequency, 1000));
+      case 'triangle':
+      case 'square':
+        return this.setOscillatorFrequency(node.oscillators[0], numberOr(sound.frequency, 500));
+      case 'am': {
+        if (node.oscillators.length < 2) {
+          return false;
+        }
+        const carrierUpdated = this.setOscillatorFrequency(node.oscillators[0], numberOr(sound.carrierFreq, 1000));
+        const modUpdated = this.setOscillatorFrequency(node.oscillators[1], numberOr(sound.modFreq, 10));
+        return carrierUpdated && modUpdated;
+      }
+      case 'narrow': {
+        const offsets = [-0.4, -0.2, 0, 0.2, 0.4];
+        if (node.oscillators.length < offsets.length) {
+          return false;
+        }
+        const center = numberOr(sound.frequency, 4000);
+        const bandwidth = Math.max(20, numberOr(sound.bandwidth, 100));
+        return offsets.every((offset, index) => (
+          this.setOscillatorFrequency(node.oscillators[index], Math.max(80, center + bandwidth * offset))
+        ));
+      }
+      default:
+        return false;
+    }
   }
 
   stopSoundNode(channel, id) {

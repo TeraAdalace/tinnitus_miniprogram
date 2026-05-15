@@ -25,7 +25,7 @@
   <view class="params-section">
     <view class="empty-sound-card" wx:if="{{soundItems.length === 0}}">
       <t-icon name="sound" size="40" color="#D1D5DB" />
-      <text>当前声道暂无声音项，点击上方声音类型添加</text>
+      <text>当前声道暂无内容，点击上方声音类型添加</text>
     </view>
 
     <block wx:for="{{soundItems}}" wx:key="instanceId">
@@ -37,7 +37,6 @@
             </view>
             <view class="header-info">
               <text class="type-title">{{item.trackTitle}}</text>
-              <text class="type-status">独立声音项</text>
             </view>
           </view>
           <view class="header-right">
@@ -53,7 +52,7 @@
               <text class="param-label">音量</text>
               <text class="param-value">{{item.volume}}%</text>
             </view>
-            <t-slider min="0" max="100" value="{{item.volume}}" bind:change="onVolumeChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
+            <t-slider min="0" max="100" value="{{item.volume}}" bind:change="onVolumeChange" bind:dragend="onVolumeChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
           </view>
 
           <block wx:if="{{item.id === 'nature'}}">
@@ -74,7 +73,7 @@
                 <text class="param-label">频率</text>
                 <text class="param-value">{{item.frequency || 1000}} Hz</text>
               </view>
-              <t-slider min="125" max="8000" step="10" value="{{item.frequency || 1000}}" bind:change="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
+              <t-slider min="125" max="8000" step="10" value="{{item.frequency || 1000}}" bind:change="onFrequencyChange" bind:dragend="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
           </block>
 
@@ -84,14 +83,14 @@
                 <text class="param-label">中心频率</text>
                 <text class="param-value">{{item.frequency || 4000}} Hz</text>
               </view>
-              <t-slider min="125" max="8000" step="10" value="{{item.frequency || 4000}}" bind:change="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
+              <t-slider min="125" max="8000" step="10" value="{{item.frequency || 4000}}" bind:change="onFrequencyChange" bind:dragend="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">带宽</text>
                 <text class="param-value">{{item.bandwidth || 100}} Hz</text>
               </view>
-              <t-slider min="10" max="500" step="10" value="{{item.bandwidth || 100}}" bind:change="onBandwidthChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
+              <t-slider min="10" max="500" step="10" value="{{item.bandwidth || 100}}" bind:change="onBandwidthChange" bind:dragend="onBandwidthChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
           </block>
 
@@ -101,14 +100,14 @@
                 <text class="param-label">载波频率</text>
                 <text class="param-value">{{item.carrierFreq || 1000}} Hz</text>
               </view>
-              <t-slider min="125" max="8000" step="10" value="{{item.carrierFreq || 1000}}" bind:change="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
+              <t-slider min="125" max="8000" step="10" value="{{item.carrierFreq || 1000}}" bind:change="onFrequencyChange" bind:dragend="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">调制频率</text>
                 <text class="param-value">{{item.modFreq || 10}} Hz</text>
               </view>
-              <t-slider min="1" max="50" step="1" value="{{item.modFreq || 10}}" bind:change="onModFreqChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
+              <t-slider min="1" max="50" step="1" value="{{item.modFreq || 10}}" bind:change="onModFreqChange" bind:dragend="onModFreqChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
           </block>
         </view>
@@ -140,7 +139,7 @@
         </view>
         <view class="volume-slider">
           <t-icon name="sound" size="18" color="#999999" />
-          <t-slider min="0" max="100" value="{{totalVolume}}" bind:change="onTotalVolumeChange" show-value="{{false}}" />
+          <t-slider min="0" max="100" value="{{totalVolume}}" bind:change="onTotalVolumeChange" bind:dragend="onTotalVolumeChange" show-value="{{false}}" />
         </view>
       </view>
 

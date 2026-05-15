@@ -52,6 +52,7 @@ Page({
     this._stereoEngine = new StereoMixerEngine();
     this._stopTimer = null;
     this._isStarting = false;
+    this._pendingStartOptions = null;
     this.ensureTreatmentAccess();
     this.refreshSoundTypeCounts([]);
     wx.setNavigationBarTitle({ title: CHANNEL_TEXT.left.title });
@@ -97,10 +98,10 @@ Page({
 
     const item = this.createSoundItem(soundType);
     const soundItems = this.data.soundItems.concat(item);
-    this.updateSoundItems(soundItems, { activePanel: item.instanceId });
+    const normalizedItems = this.updateSoundItems(soundItems, { activePanel: item.instanceId });
 
     if (this.data.isPlaying) {
-      this.rebuildMix();
+      this.rebuildMix(this.createCurrentChannelConfig(normalizedItems));
     }
   },
 
@@ -147,9 +148,11 @@ Page({
       soundTypes,
       ...extra
     });
+
+    return normalizedItems;
   },
 
-  updateSoundItem(instanceId, updater) {
+  updateSoundItem(instanceId, updater, options = {}) {
     const soundItems = this.data.soundItems.map(item => {
       if (item.instanceId !== instanceId) {
         return item;
@@ -157,21 +160,42 @@ Page({
       const patch = typeof updater === 'function' ? updater(item) : updater;
       return { ...item, ...patch };
     });
-    this.updateSoundItems(soundItems);
+    const normalizedItems = this.updateSoundItems(soundItems);
+    const normalizedItem = normalizedItems.find(item => item.instanceId === instanceId);
 
-    if (this.data.isPlaying) {
-      this.rebuildMix();
+    if (this.data.isPlaying && options.rebuild !== false) {
+      const appliedLive = options.applyLive && this._stereoEngine && normalizedItem
+        ? this._stereoEngine.setSoundParams(this.data.currentChannel, instanceId, normalizedItem)
+        : false;
+      if (!appliedLive) {
+        this.rebuildMix(this.createCurrentChannelConfig(normalizedItems));
+      }
     }
+  },
+
+  createCurrentChannelConfig(soundItems = this.data.soundItems, totalVolume = this.data.totalVolume) {
+    return {
+      sounds: JSON.parse(JSON.stringify(soundItems)),
+      totalVolume
+    };
+  },
+
+  getEventNumber(e) {
+    const detail = e && e.detail;
+    const rawValue = detail && typeof detail.value !== 'undefined' ? detail.value : detail;
+    const value = Array.isArray(rawValue) ? rawValue[0] : rawValue;
+    const numberValue = Number(value);
+    return Number.isFinite(numberValue) ? numberValue : null;
   },
 
   onDeleteSoundItem(e) {
     const instanceId = e.currentTarget.dataset.instanceId;
     const soundItems = this.data.soundItems.filter(item => item.instanceId !== instanceId);
     const activePanel = this.data.activePanel === instanceId ? null : this.data.activePanel;
-    this.updateSoundItems(soundItems, { activePanel });
+    const normalizedItems = this.updateSoundItems(soundItems, { activePanel });
 
     if (this.data.isPlaying) {
-      this.rebuildMix();
+      this.rebuildMix(this.createCurrentChannelConfig(normalizedItems));
     }
   },
 
@@ -182,37 +206,59 @@ Page({
 
   onVolumeChange(e) {
     const instanceId = e.currentTarget.dataset.instanceId;
-    const volume = parseInt(e.detail.value, 10);
-    this.updateSoundItem(instanceId, { volume });
+    const volume = this.getEventNumber(e);
+    if (volume === null) {
+      return;
+    }
+
+    this.updateSoundItem(instanceId, { volume }, { rebuild: false });
+    if (this.data.isPlaying && this._stereoEngine) {
+      this._stereoEngine.setSoundVolume(this.data.currentChannel, instanceId, volume);
+    }
   },
 
   onFrequencyChange(e) {
     const instanceId = e.currentTarget.dataset.instanceId;
-    const frequency = parseInt(e.detail.value, 10);
-    this.updateSoundItem(instanceId, item => (item.id === 'am' ? { carrierFreq: frequency } : { frequency }));
+    const frequency = this.getEventNumber(e);
+    if (frequency === null) {
+      return;
+    }
+    this.updateSoundItem(instanceId, item => (item.id === 'am' ? { carrierFreq: frequency } : { frequency }), { applyLive: true });
   },
 
   onBandwidthChange(e) {
     const instanceId = e.currentTarget.dataset.instanceId;
-    const bandwidth = parseInt(e.detail.value, 10);
-    this.updateSoundItem(instanceId, { bandwidth });
+    const bandwidth = this.getEventNumber(e);
+    if (bandwidth === null) {
+      return;
+    }
+    this.updateSoundItem(instanceId, { bandwidth }, { applyLive: true });
   },
 
   onModFreqChange(e) {
     const instanceId = e.currentTarget.dataset.instanceId;
-    const modFreq = parseInt(e.detail.value, 10);
-    this.updateSoundItem(instanceId, { modFreq });
+    const modFreq = this.getEventNumber(e);
+    if (modFreq === null) {
+      return;
+    }
+    this.updateSoundItem(instanceId, { modFreq }, { applyLive: true });
   },
 
   onNatureSubTypeChange(e) {
     const instanceId = e.currentTarget.dataset.instanceId;
-    const selectedIndex = parseInt(e.detail.value, 10);
+    const selectedIndex = this.getEventNumber(e);
+    if (selectedIndex === null) {
+      return;
+    }
     const selectedItem = this.data.natureSubTypes[selectedIndex] || this.data.natureSubTypes[0];
     this.updateSoundItem(instanceId, { subType: selectedItem.id, natureName: selectedItem.name });
   },
 
   onTotalVolumeChange(e) {
-    const totalVolume = parseInt(e.detail.value, 10);
+    const totalVolume = this.getEventNumber(e);
+    if (totalVolume === null) {
+      return;
+    }
     this.setData({ totalVolume });
     if (this.data.isPlaying && this._stereoEngine) {
       this._stereoEngine.setChannelVolume(this.data.currentChannel, totalVolume);
@@ -238,10 +284,11 @@ Page({
 
   async startMix(options = {}) {
     if (this._isStarting) {
+      this._pendingStartOptions = options;
       return;
     }
 
-    const currentConfig = this.getCurrentChannelConfig();
+    const currentConfig = options.currentConfig || this.getCurrentChannelConfig();
     if (currentConfig.sounds.length === 0) {
       if (!options.silent) {
         wx.showToast({ title: '请先添加声音项', icon: 'none' });
@@ -272,17 +319,23 @@ Page({
       wx.showToast({ title: '播放失败，请重试', icon: 'none' });
     } finally {
       this._isStarting = false;
+      const pendingStartOptions = this._pendingStartOptions;
+      this._pendingStartOptions = null;
+      if (pendingStartOptions && this.data.isPlaying) {
+        this.startMix(pendingStartOptions);
+      }
     }
   },
 
-  rebuildMix() {
+  rebuildMix(currentConfig) {
     if (!this.data.isPlaying) {
       return;
     }
-    this.startMix({ silent: true });
+    this.startMix({ silent: true, currentConfig });
   },
 
   stopMix() {
+    this._pendingStartOptions = null;
     this.clearStopTimer();
     if (this._stereoEngine) {
       this._stereoEngine.stopAllSoundNodes();
@@ -309,10 +362,7 @@ Page({
   },
 
   getCurrentChannelConfig() {
-    return {
-      sounds: JSON.parse(JSON.stringify(this.data.soundItems)),
-      totalVolume: this.data.totalVolume
-    };
+    return this.createCurrentChannelConfig();
   },
 
   saveCurrentChannelDraft() {

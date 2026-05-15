@@ -25,7 +25,6 @@
         <view class="article-summary">{{item.summary || '点击查看文章详情'}}</view>
         <view class="article-meta">
           <text class="meta-tag">{{item.categoryText}}</text>
-          <text class="meta-text">{{item.displayDate}}</text>
         </view>
       </view>
     </view>

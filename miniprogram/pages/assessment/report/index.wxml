@@ -1,6 +1,6 @@
 <view class="container">
   <!-- 评分卡片 -->
-  <view class="score-card">
+  <view class="score-card" style="width: 650rpx;">
     <view class="score-bg grade-{{gradeLevel}}">
       <view class="score-title">THI 总分</view>
       <view class="score-value">{{thiScore}}</view>

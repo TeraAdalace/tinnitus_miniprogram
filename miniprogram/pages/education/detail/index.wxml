@@ -9,9 +9,6 @@
       <text class="meta-tag">{{article.category || '科普'}}</text>
       <text class="meta-text">{{article.displayDate}}</text>
     </view>
-
-    <t-image src="{{article.cover}}" width="100%" height="360rpx" mode="aspectFill" class="cover-image" />
-
     <view class="summary" wx:if="{{article.summary}}">{{article.summary}}</view>
 
     <view class="article-body">

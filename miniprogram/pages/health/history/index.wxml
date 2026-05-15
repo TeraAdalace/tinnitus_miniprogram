@@ -4,13 +4,14 @@
     value="{{currentTab}}"
     bind:change="onTabsChange"
     theme="line"
+    style="width: 750rpx;"
   >
     <t-tab-panel label="检测记录" value="0" />
     <t-tab-panel label="检测频率" value="1" />
   </t-tabs>
 
   <!-- 内容区域 -->
-  <view class="content">
+  <view class="content" style="width: 750rpx; display: block; box-sizing: border-box">
     <!-- 检测记录 -->
     <block wx:if="{{currentTab === '0'}}">
       <!-- 未登录状态 -->
@@ -112,12 +113,13 @@
             </view>
             <view class="freq-tag-wrapper">
               <t-tag
-                theme="{{getFreqTheme(item.frequency)}}"
+                theme="{{item.freqTheme}}"
                 variant="light"
                 size="small"
               >
-                {{getFreqLabel(item.frequency)}}
+                {{item.freqLabel}}
               </t-tag>
+
             </view>
           </view>
           <view class="freq-details">
@@ -136,8 +138,9 @@
             <view class="freq-bar-bg">
               <view
                 class="freq-bar"
-                style="width: {{getFreqPercentage(item.frequency)}}%; background: {{getFreqColor(item.frequency)}}"
+                style="{{item.freqBarStyle}}"
               ></view>
+
             </view>
             <text class="freq-range-text">{{item.frequency}} Hz</text>
           </view>

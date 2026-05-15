@@ -170,11 +170,24 @@ Page({
         const records = res.result.data || []
 
         // 格式化时间，保留原始时间戳用于排序
-        const formattedRecords = records.map(record => ({
-          ...record,
-          testTimeRaw: record.testTime,
-          testTime: this.formatDate(record.testTime)
-        })).sort((a, b) => b.testTimeRaw - a.testTimeRaw)
+        const formattedRecords = records.map(record => {
+          const frequency = Number(record.frequency) || 0
+          const freqPercentage = this.getFreqPercentage(frequency)
+          const freqColor = this.getFreqColor(frequency)
+
+          return {
+            ...record,
+            frequency,
+            testTimeRaw: record.testTime,
+            testTime: this.formatDate(record.testTime),
+            freqTheme: this.getFreqTheme(frequency),
+            freqLabel: this.getFreqLabel(frequency),
+            freqColor,
+            freqPercentage,
+            freqBarStyle: `width: ${freqPercentage}%; background: ${freqColor};`
+          }
+        }).sort((a, b) => b.testTimeRaw - a.testTimeRaw)
+
 
         // 计算统计数据
         let latestFreq = 0
