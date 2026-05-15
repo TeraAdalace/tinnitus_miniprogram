@@ -1,157 +1,114 @@
 <view class="container">
-  <!-- 声音类型选择 -->
+  <view class="channel-step-card">
+    <view class="channel-step-badge">{{channelStepText}}</view>
+    <view class="channel-step-main">
+      <view class="section-title">{{channelTitle}}</view>
+      <view class="section-desc">{{channelDesc}}</view>
+    </view>
+  </view>
+
   <view class="sound-type-section" style="width: 700rpx; display: block; box-sizing: border-box">
-    <view class="section-title">选择声音类型</view>
-    <view class="section-desc">点击选择需要混合的声音类型，可多选</view>
+    <view class="section-title">添加声音项</view>
+    <view class="section-desc">点击声音类型可重复添加多个独立项；每项可单独调节参数并删除</view>
     <view class="sound-type-grid">
-      <view
-        class="sound-type-item {{item.selected ? 'active' : ''}}"
-        wx:for="{{soundTypes}}"
-        wx:key="id"
-        style="--type-color: {{item.color}}"
-        bindtap="onToggleSoundType"
-        data-index="{{index}}"
-      >
-        <view class="type-icon-wrapper" style="background: {{item.selected ? item.color : item.color + '20'}}; color: {{item.selected ? '#fff' : item.color}}">
-          <t-icon name="{{item.icon}}" size="20" color="{{item.selected ? '#fff' : item.color}}" />
+      <view class="sound-type-item" wx:for="{{soundTypes}}" wx:key="id" style="--type-color: {{item.color}}" bindtap="onAddSoundItem" data-index="{{index}}">
+        <view class="type-icon-wrapper" style="background: {{item.color + '20'}}; color: {{item.color}}">
+          <t-icon name="{{item.icon}}" size="20" color="{{item.color}}" />
+          <view class="item-count-badge" wx:if="{{item.count > 0}}">{{item.count}}</view>
         </view>
         <text class="type-name">{{item.name}}</text>
+        <text class="type-action">添加</text>
       </view>
     </view>
   </view>
 
-  <!-- 参数调节区 -->
   <view class="params-section">
-    <block wx:for="{{soundTypes}}" wx:key="id">
-      <view class="param-panel {{item.selected ? 'selected' : ''}}" wx:if="{{item.selected}}">
-        <view class="panel-header" bindtap="onToggleCollapse" data-id="{{item.id}}" style="width: 700rpx; display: flex; box-sizing: border-box">
+    <view class="empty-sound-card" wx:if="{{soundItems.length === 0}}">
+      <t-icon name="sound" size="40" color="#D1D5DB" />
+      <text>当前声道暂无声音项，点击上方声音类型添加</text>
+    </view>
+
+    <block wx:for="{{soundItems}}" wx:key="instanceId">
+      <view class="param-panel selected">
+        <view class="panel-header" bindtap="onToggleCollapse" data-instance-id="{{item.instanceId}}" style="width: 700rpx; display: flex; box-sizing: border-box">
           <view class="header-left">
             <view class="type-badge" style="background: {{item.color}}; color: #fff">
               <t-icon name="{{item.icon}}" size="14" color="#fff" />
             </view>
             <view class="header-info">
-              <text class="type-title">{{item.name}}</text>
-              <text class="type-status">已开启</text>
+              <text class="type-title">{{item.trackTitle}}</text>
+              <text class="type-status">独立声音项</text>
             </view>
           </view>
           <view class="header-right">
-            <t-icon name="{{activePanel === item.id ? 'chevron-up' : 'chevron-down'}}" size="20" color="#999999" />
+            <view class="delete-item-btn" catchtap="onDeleteSoundItem" data-instance-id="{{item.instanceId}}">
+              <t-icon name="delete" size="18" color="#EB5757" />
+            </view>
+            <t-icon name="{{activePanel === item.instanceId ? 'chevron-up' : 'chevron-down'}}" size="20" color="#999999" />
           </view>
         </view>
-        <view class="panel-content {{activePanel === item.id ? 'open' : ''}}">
-          <!-- 音量 -->
+        <view class="panel-content {{activePanel === item.instanceId ? 'open' : ''}}">
           <view class="param-item">
             <view class="param-header">
               <text class="param-label">音量</text>
               <text class="param-value">{{item.volume}}%</text>
             </view>
-            <t-slider
-              min="0"
-              max="100"
-              value="{{item.volume}}"
-              bind:change="onVolumeChange"
-              data-id="{{item.id}}"
-              show-value="{{false}}"
-            />
+            <t-slider min="0" max="100" value="{{item.volume}}" bind:change="onVolumeChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
           </view>
 
-          <!-- 自然音 - 子类型选择 -->
           <block wx:if="{{item.id === 'nature'}}">
             <view class="param-item">
               <text class="param-label">声音类型</text>
-              <picker mode="selector" range="{{natureSubTypes}}" range-key="name" bindchange="onNatureSubTypeChange" data-id="{{item.id}}">
+              <picker mode="selector" range="{{natureSubTypes}}" range-key="name" bindchange="onNatureSubTypeChange" data-instance-id="{{item.instanceId}}">
                 <view class="picker-value">
-                  <text>{{natureSubTypes[item.subType === 'rain' ? 0 : item.subType === 'stream' ? 1 : item.subType === 'sea' ? 2 : item.subType === 'bugs' ? 3 : 4].name || '雨声'}}</text>
+                  <text>{{item.natureName}}</text>
                   <t-icon name="chevron-down" size="16" color="#999999" />
                 </view>
               </picker>
             </view>
           </block>
 
-          <!-- 纯音/三角波/方波 - 频率 -->
           <block wx:if="{{item.id === 'pure' || item.id === 'triangle' || item.id === 'square'}}">
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">频率</text>
                 <text class="param-value">{{item.frequency || 1000}} Hz</text>
               </view>
-              <t-slider
-                min="125"
-                max="8000"
-                step="10"
-                value="{{item.frequency || 1000}}"
-                bind:change="onFrequencyChange"
-                data-id="{{item.id}}"
-                show-value="{{false}}"
-              />
+              <t-slider min="125" max="8000" step="10" value="{{item.frequency || 1000}}" bind:change="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
           </block>
 
-          <!-- 窄带噪音 - 频率和带宽 -->
           <block wx:if="{{item.id === 'narrow'}}">
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">中心频率</text>
                 <text class="param-value">{{item.frequency || 4000}} Hz</text>
               </view>
-              <t-slider
-                min="125"
-                max="8000"
-                step="10"
-                value="{{item.frequency || 4000}}"
-                bind:change="onFrequencyChange"
-                data-id="{{item.id}}"
-                show-value="{{false}}"
-              />
+              <t-slider min="125" max="8000" step="10" value="{{item.frequency || 4000}}" bind:change="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">带宽</text>
                 <text class="param-value">{{item.bandwidth || 100}} Hz</text>
               </view>
-              <t-slider
-                min="10"
-                max="500"
-                step="10"
-                value="{{item.bandwidth || 100}}"
-                bind:change="onBandwidthChange"
-                data-id="{{item.id}}"
-                show-value="{{false}}"
-              />
+              <t-slider min="10" max="500" step="10" value="{{item.bandwidth || 100}}" bind:change="onBandwidthChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
           </block>
 
-          <!-- 调幅音 - 载波频率和调制频率 -->
           <block wx:if="{{item.id === 'am'}}">
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">载波频率</text>
                 <text class="param-value">{{item.carrierFreq || 1000}} Hz</text>
               </view>
-              <t-slider
-                min="125"
-                max="8000"
-                step="10"
-                value="{{item.carrierFreq || 1000}}"
-                bind:change="onFrequencyChange"
-                data-id="{{item.id}}"
-                show-value="{{false}}"
-              />
+              <t-slider min="125" max="8000" step="10" value="{{item.carrierFreq || 1000}}" bind:change="onFrequencyChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
             <view class="param-item">
               <view class="param-header">
                 <text class="param-label">调制频率</text>
                 <text class="param-value">{{item.modFreq || 10}} Hz</text>
               </view>
-              <t-slider
-                min="1"
-                max="50"
-                step="1"
-                value="{{item.modFreq || 10}}"
-                bind:change="onModFreqChange"
-                data-id="{{item.id}}"
-                show-value="{{false}}"
-              />
+              <t-slider min="1" max="50" step="1" value="{{item.modFreq || 10}}" bind:change="onModFreqChange" data-instance-id="{{item.instanceId}}" show-value="{{false}}" />
             </view>
           </block>
         </view>
@@ -159,18 +116,15 @@
     </block>
   </view>
 
-  <!-- 播放器控件 -->
   <view class="player-section" style="width: 700rpx; display: block; box-sizing: border-box">
     <view class="section-title">播放控制</view>
     <view class="player-card">
-      <!-- 播放/暂停按钮 -->
       <view class="play-button-wrapper">
         <view class="play-button {{isPlaying ? 'playing' : ''}}" bindtap="onPlayToggle">
           <t-icon name="{{isPlaying ? 'pause-circle-filled' : 'play-circle-filled'}}" size="40" color="#FFFFFF" />
         </view>
       </view>
 
-      <!-- 动画指示器 -->
       <view class="wave-indicator" wx:if="{{isPlaying}}">
         <view class="wave-bar"></view>
         <view class="wave-bar"></view>
@@ -179,25 +133,17 @@
         <view class="wave-bar"></view>
       </view>
 
-      <!-- 总音量 -->
       <view class="volume-control">
         <view class="param-header">
-          <text class="param-label">总音量</text>
+          <text class="param-label">当前声道总音量</text>
           <text class="param-value">{{totalVolume}}%</text>
         </view>
         <view class="volume-slider">
           <t-icon name="sound" size="18" color="#999999" />
-          <t-slider
-            min="0"
-            max="100"
-            value="{{totalVolume}}"
-            bind:change="onTotalVolumeChange"
-            show-value="{{false}}"
-          />
+          <t-slider min="0" max="100" value="{{totalVolume}}" bind:change="onTotalVolumeChange" show-value="{{false}}" />
         </view>
       </view>
 
-      <!-- 定时关闭 -->
       <view class="timer-control">
         <text class="param-label">定时关闭</text>
         <picker mode="selector" range="{{timerOptions}}" range-key="label" bindchange="onTimerChange">
@@ -210,31 +156,13 @@
     </view>
   </view>
 
-  <!-- 底部操作按钮 -->
   <view class="bottom-actions">
-    <t-button theme="primary" size="large" block bind:tap="onNextStep">
-      下一步
-    </t-button>
+    <t-button theme="primary" size="large" block bind:tap="onNextStep">{{nextButtonText}}</t-button>
   </view>
 
-  <!-- 命名对话框 -->
-  <t-dialog
-    visible="{{showNameDialog}}"
-    title="请为定制音声命名"
-    confirm-btn="确定"
-    cancel-btn="取消"
-    bind:confirm="onConfirmName"
-    bind:cancel="onCancelName"
-  >
+  <t-dialog visible="{{showNameDialog}}" title="请为定制音声命名" confirm-btn="确定" cancel-btn="取消" bind:confirm="onConfirmName" bind:cancel="onCancelName">
     <view slot="content" class="name-dialog-content">
-      <t-input
-        placeholder="请输入音声名称"
-        value="{{soundName}}"
-        bind:change="onSoundNameInput"
-        bind:input="onSoundNameInput"
-        maxlength="20"
-        clearable
-      />
+      <t-input placeholder="请输入音声名称" value="{{soundName}}" bind:change="onSoundNameInput" bind:input="onSoundNameInput" maxlength="20" clearable />
     </view>
   </t-dialog>
 </view>

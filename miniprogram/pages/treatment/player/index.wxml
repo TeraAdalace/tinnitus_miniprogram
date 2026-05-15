@@ -1,17 +1,18 @@
 <view class="container">
-  <!-- Pulse Animation Background -->
   <view class="pulse-container">
     <view class="pulse-circle pulse-1"></view>
     <view class="pulse-circle pulse-2"></view>
     <view class="pulse-circle pulse-3"></view>
   </view>
 
-  <!-- Central Display -->
   <view class="display-area">
     <view class="sound-name">{{currentSound.name}}</view>
     <view class="sound-freq">{{currentSound.frequency}} Hz</view>
+    <view class="channel-desc-row">
+      <text>{{currentSound.leftDesc}}</text>
+      <text>{{currentSound.rightDesc}}</text>
+    </view>
 
-    <!-- Timer Display -->
     <view class="timer-display">
       <view class="timer">{{sessionTimeText}}</view>
       <view class="timer-label">本次播放时间</view>
@@ -19,24 +20,24 @@
     </view>
   </view>
 
-  <!-- Controls -->
   <view class="controls-area">
-    <!-- Volume -->
-    <view class="volume-control">
-      <t-icon name="sound" size="20" color="#9ca3af" />
-      <view class="slider-wrapper">
-        <t-slider
-          value="{{volume}}"
-          min="{{0}}"
-          max="{{100}}"
-          bind:change="onVolumeChange"
-          show-value="{{false}}"
-        />
+    <view class="volume-group">
+      <view class="volume-control">
+        <text class="channel-label">左</text>
+        <view class="slider-wrapper">
+          <t-slider value="{{leftVolume}}" min="{{0}}" max="{{100}}" bind:change="onVolumeChange" data-channel="left" show-value="{{false}}" />
+        </view>
+        <text class="volume-text">{{leftVolume}}%</text>
       </view>
-      <text class="volume-text">{{volume}}%</text>
+      <view class="volume-control">
+        <text class="channel-label">右</text>
+        <view class="slider-wrapper">
+          <t-slider value="{{rightVolume}}" min="{{0}}" max="{{100}}" bind:change="onVolumeChange" data-channel="right" show-value="{{false}}" />
+        </view>
+        <text class="volume-text">{{rightVolume}}%</text>
+      </view>
     </view>
 
-    <!-- Buttons -->
     <view class="buttons-row">
       <view class="control-btn small" bindtap="showTimerPicker">
         <t-icon name="time" size="28" color="{{timerMinutes > 0 ? '#0052D9' : '#9ca3af'}}" />

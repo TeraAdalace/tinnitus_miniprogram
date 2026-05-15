@@ -56,7 +56,22 @@
 .sound-freq {
   font-size: 32rpx;
   color: #6b7280;
-  margin-bottom: 64rpx;
+  margin-bottom: 24rpx;
+}
+
+.channel-desc-row {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 56rpx;
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.channel-desc-row text {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #F3F6FB;
 }
 
 .timer {
@@ -81,10 +96,27 @@
   padding: 0 64rpx;
 }
 
+.volume-group {
+  margin-bottom: 72rpx;
+}
+
 .volume-control {
   display: flex;
   align-items: center;
-  margin-bottom: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.channel-label {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #EAF2FF;
+  color: #0052D9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 600;
 }
 
 .slider-wrapper {

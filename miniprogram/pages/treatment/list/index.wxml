@@ -1,81 +1,66 @@
 <view class="container">
-  <!-- Not Logged In State -->
   <view class="not-logged-in-container" wx:if="{{!isLoggedIn && !loading}}">
     <t-icon name="user" size="120rpx" color="#E5E7EB" />
     <text class="not-logged-in-text">登录后查看定制音声</text>
-    <t-button theme="primary" size="large" bindtap="goToProfile">
-      去登录
-    </t-button>
+    <t-button theme="primary" size="large" bindtap="goToProfile">去登录</t-button>
   </view>
 
-  <!-- 未付费状态 -->
   <view class="paywall-container" wx:if="{{isLoggedIn && !isPaid && !loading}}">
     <t-icon name="sound" size="120rpx" color="#E5E7EB" />
     <text class="paywall-text">治疗服务暂未开通</text>
     <text class="paywall-hint">完成支付后即可使用治疗列表、音声定制与播放功能</text>
-    <t-button theme="primary" size="large" bindtap="onPayTreatment">
-      立即支付开通
-    </t-button>
+    <t-button theme="primary" size="large" bindtap="onPayTreatment">立即支付开通</t-button>
   </view>
 
-  <!-- Loading State -->
   <view class="loading-container" wx:if="{{loading && isLoggedIn && isPaid}}">
     <t-loading theme="circular" size="40rpx" />
     <text class="loading-text">加载中...</text>
   </view>
 
-  <!-- Empty State -->
   <view class="empty-container" wx:if="{{isLoggedIn && isPaid && !loading && soundConfigs.length === 0}}">
     <t-icon name="sound" size="120rpx" color="#E5E7EB" />
     <text class="empty-text">暂无定制音声</text>
     <text class="empty-hint">前往混音器创建您的专属音声</text>
-    <t-button theme="primary" size="large" bindtap="goToMixer">
-      去创建
-    </t-button>
+    <t-button theme="primary" size="large" bindtap="goToMixer">去创建</t-button>
   </view>
 
-  <!-- Sound Config Cards -->
   <view class="content" wx:if="{{isLoggedIn && isPaid && !loading && soundConfigs.length > 0}}">
     <block wx:for="{{soundConfigs}}" wx:key="_id">
       <view class="sound-card">
-        <!-- Card Header -->
         <view class="card-header">
           <view class="card-info">
             <view class="card-title">{{item.name}}</view>
             <view class="card-date">创建时间: {{item.formattedDate}}</view>
           </view>
-          <view class="card-icon" style="background: {{getSoundTypeColor(item.config.sounds[0].id) + '15'}}; color: {{getSoundTypeColor(item.config.sounds[0].id)}}">
-            <t-icon name="{{getSoundTypeIcon(item.config.sounds[0].id)}}" size="48rpx" />
+          <view class="card-icon" style="background: {{item.primaryColor + '15'}}; color: {{item.primaryColor}}">
+            <t-icon name="{{item.primaryIcon}}" size="48rpx" />
           </view>
         </view>
 
-        <!-- Card Params -->
         <view class="card-params">
           <view class="param-item">
             <text class="param-label">声音数</text>
-            <text class="param-value">{{item.config.sounds.length}}种</text>
+            <text class="param-value">{{item.soundCountText}}</text>
           </view>
           <view class="param-item">
-            <text class="param-label">总音量</text>
-            <text class="param-value">{{item.config.totalVolume || 70}}%</text>
+            <text class="param-label">声道音量</text>
+            <text class="param-value">{{item.volumeText}}</text>
           </view>
           <view class="param-item">
             <text class="param-label">定时</text>
-            <text class="param-value">{{item.config.timer || 0 === 0 ? '不开启' : item.config.timer + '分钟'}}</text>
+            <text class="param-value">{{item.timerText}}</text>
           </view>
         </view>
 
-        <!-- Sounds Tags -->
-        <view class="sounds-tags" wx:if="{{item.config.sounds.length > 0}}">
-          <block wx:for="{{item.config.sounds}}" wx:key="id" wx:for-item="sound" wx:for-index="soundIndex">
-            <view class="sound-tag" style="background: {{getSoundTypeColor(sound.id) + '10'}}; color: {{getSoundTypeColor(sound.id)}}">
-              <t-icon name="{{getSoundTypeIcon(sound.id)}}" size="24rpx" />
-              <text>{{sound.name || getSoundTypeName(sound.id)}}</text>
+        <view class="sounds-tags" wx:if="{{item.soundTags.length > 0}}">
+          <block wx:for="{{item.soundTags}}" wx:key="id" wx:for-item="sound" wx:for-index="soundIndex">
+            <view class="sound-tag" style="background: {{sound.tagColor + '10'}}; color: {{sound.tagColor}}">
+              <t-icon name="{{sound.tagIcon}}" size="24rpx" />
+              <text>{{sound.tagName}}</text>
             </view>
           </block>
         </view>
 
-        <!-- Card Actions -->
         <view class="card-actions">
           <view class="delete-btn" catchtap="onDeleteSound" data-index="{{index}}">
             <t-icon name="delete" size="32rpx" color="#9CA3AF" />
@@ -90,7 +75,6 @@
     </block>
   </view>
 
-  <!-- FAB Button -->
   <view class="fab-container" wx:if="{{isLoggedIn && isPaid}}" bindtap="goToMixer">
     <view class="fab-btn">
       <t-icon name="add" size="48rpx" color="#fff" />

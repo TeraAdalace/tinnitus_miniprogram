@@ -19,6 +19,37 @@
   margin-bottom: 24rpx;
 }
 
+.channel-step-card {
+  width: 700rpx;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #EAF2FF 0%, #FFFFFF 100%);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.channel-step-badge {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: #0052D9;
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.channel-step-main {
+  flex: 1;
+}
+
 /* 声音类型选择 */
 .sound-type-section {
   background: #FFFFFF;
@@ -49,6 +80,30 @@
   justify-content: center;
   margin: 0 auto 12rpx;
   transition: all 0.3s ease;
+  position: relative;
+}
+
+.item-count-badge {
+  position: absolute;
+  right: -4rpx;
+  top: -4rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: 16rpx;
+  background: #0052D9;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  line-height: 32rpx;
+  text-align: center;
+}
+
+.type-action {
+  display: block;
+  text-align: center;
+  font-size: 22rpx;
+  color: #0052D9;
+  margin-top: 6rpx;
 }
 
 .sound-type-item.active .type-icon-wrapper {
@@ -132,7 +187,38 @@
 }
 
 .panel-content.open {
-  max-height: 600rpx;
+  max-height: 720rpx;
+}
+
+.empty-sound-card {
+  width: 700rpx;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 48rpx 32rpx;
+  margin-bottom: 24rpx;
+  color: #999999;
+  font-size: 26rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.delete-item-btn {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #FFF1F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .param-item {
